@@ -9,6 +9,8 @@ export const DEV_CONTAINER_PROVIDERS: DevContainersProvider[] = [
     attachCommand: 'remote-containers.attachToRunningContainer',
   },
   { extensionId: 'anysphere.remote-containers', attachCommand: 'remote-containers.attachToRunningContainer' },
+  // Open VSX provider for VSCodium/Code-OSS/Antigravity; resolves the `attached-container` authority.
+  { extensionId: 'aergic.artizo-vscodium', attachCommand: 'artizo.attachToRunningContainer' },
 ];
 
 export interface DevContainersProvider {
@@ -59,18 +61,12 @@ export function registryFor(appName: string): RegistryKind {
 
 export function detectEditor(env: EditorEnv): EditorInfo {
   const exts = env.extensions.map((e) => e.toLowerCase());
-  const provider =
-    DEV_CONTAINER_PROVIDERS.find(
-      (p) => exts.includes(p.extensionId) && env.commands.includes(p.attachCommand),
-    ) ??
-    DEV_CONTAINER_PROVIDERS.find((p) => exts.includes(p.extensionId)) ??
-    // Some forks bundle the provider under an unknown id but still expose the command.
-    (env.commands.includes('remote-containers.attachToRunningContainer')
-      ? {
-          extensionId: 'ms-vscode-remote.remote-containers',
-          attachCommand: 'remote-containers.attachToRunningContainer',
-        }
-      : undefined);
+  // Microsoft's extension only works inside Microsoft's VS Code; in forks it installs but can't resolve attach URIs.
+  const microsoft = env.appName.includes('Visual Studio Code');
+  const provider = DEV_CONTAINER_PROVIDERS.find(
+    (p) =>
+      exts.includes(p.extensionId) && (microsoft || p.extensionId !== 'ms-vscode-remote.remote-containers'),
+  );
   const kind = editorKind(env.appName, env.uriScheme);
   return {
     kind,

@@ -55,14 +55,34 @@ describe('editor detection table', () => {
     expect(info.serverDir).toBe('.cursor-server');
   });
 
-  it('falls back to the attach command when the provider id is unknown', () => {
+  it('ignores an attach command without a known provider extension', () => {
     const info = detectEditor({
       appName: 'Antigravity',
       uriScheme: 'antigravity',
       extensions: [],
       commands: [ATTACH],
     });
-    expect(info.devContainers?.attachCommand).toBe(ATTACH);
+    expect(info.devContainers).toBeUndefined();
+  });
+
+  it("ignores Microsoft's extension in forks (it cannot resolve attach URIs there)", () => {
+    const info = detectEditor({
+      appName: 'VSCodium',
+      uriScheme: 'vscodium',
+      extensions: [MS],
+      commands: [ATTACH],
+    });
+    expect(info.devContainers).toBeUndefined();
+  });
+
+  it('finds Artizo in VSCodium', () => {
+    const info = detectEditor({
+      appName: 'VSCodium',
+      uriScheme: 'vscodium',
+      extensions: ['aergic.artizo-vscodium'],
+      commands: ['artizo.attachToRunningContainer'],
+    });
+    expect(info.devContainers?.extensionId).toBe('aergic.artizo-vscodium');
   });
 
   it('no provider → code-server; openMode setting respected', () => {

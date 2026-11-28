@@ -36,6 +36,14 @@ export async function openInEditor(s: Services, sb: Sandbox): Promise<void> {
     `Opening "${sb.config.name}" with code-server because ${reason}. CLI agents also work in the sandbox terminal.`,
   );
   try {
+    await vscode.window.withProgress(
+      { location: vscode.ProgressLocation.Notification, title: 'Installing AI extensions in code-server…' },
+      async () => {
+        const failed = await installCodeServerExtensions(s.manager, sb, () => {});
+        if (failed.length)
+          void vscode.window.showWarningMessage(`Not available on Open VSX: ${failed.join(', ')}`);
+      },
+    );
     await openViaCodeServer(s.manager, s.context.secrets, sb, codeServerOpenIn());
   } catch (e) {
     if (!(e instanceof CodeServerUnavailable)) throw e;
