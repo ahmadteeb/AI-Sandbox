@@ -350,10 +350,10 @@ Rules for every phase:
 - [x] Wizard step 4 wired; CLI tools add required toolchains; tests for filtering and query parsing.
 
 ### Phase 6 — Open in editor
-- [ ] `editor/detect.ts` detection table + tests (mock appName/extensions/commands).
-- [ ] Dev Containers attach flow (§5) incl. nameConfigs + extensions, shared-mode workspace file.
-- [ ] code-server fallback (§5) incl. SecretStorage password, port allocation, open externally / Simple Browser.
-- [ ] `openMode` setting respected; clear notification explaining which mode was used and why.
+- [x] `editor/detect.ts` detection table + tests (mock appName/extensions/commands).
+- [x] Dev Containers attach flow (§5) incl. nameConfigs + extensions, shared-mode workspace file.
+- [x] code-server fallback (§5) incl. SecretStorage password, port allocation, open externally / Simple Browser.
+- [x] `openMode` setting respected; clear notification explaining which mode was used and why.
 
 ### Phase 7 — Dashboard & polish
 - [ ] Sandbox Dashboard (§4.3) with live stats and logs.

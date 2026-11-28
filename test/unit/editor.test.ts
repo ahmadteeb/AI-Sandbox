@@ -1,0 +1,83 @@
+import { describe, expect, it } from 'vitest';
+import { attachedContainerAuthority, nameConfig, nameConfigFile, workspaceFile } from '../../src/editor/devcontainers';
+import { chooseOpenMode, containerFromAuthority, detectEditor, editorKind, registryFor, sandboxNameFromContainer } from '../../src/editor/detect';
+import { newConfig } from '../../src/sandbox/manager';
+import type { Sandbox } from '../../src/sandbox/types';
+
+const MS = 'ms-vscode-remote.remote-containers';
+const ATTACH = 'remote-containers.attachToRunningContainer';
+
+describe('editor detection table', () => {
+  it.each([
+    ['Visual Studio Code', 'vscode', 'vscode', 'marketplace'],
+    ['Visual Studio Code - Insiders', 'vscode-insiders', 'vscode', 'marketplace'],
+    ['Cursor', 'cursor', 'cursor', 'openvsx'],
+    ['Windsurf', 'windsurf', 'windsurf', 'openvsx'],
+    ['VSCodium', 'vscodium', 'vscodium', 'openvsx'],
+    ['Antigravity', 'antigravity', 'antigravity', 'openvsx'],
+    ['Code - OSS', 'code-oss', 'other', 'openvsx'],
+  ])('%s → %s / %s', (appName, scheme, kind, registry) => {
+    expect(editorKind(appName, scheme)).toBe(kind);
+    expect(registryFor(appName)).toBe(registry);
+  });
+
+  it('finds the Microsoft provider by extension + command', () => {
+    const info = detectEditor({ appName: 'Visual Studio Code', uriScheme: 'vscode', extensions: [MS], commands: [ATTACH] });
+    expect(info.devContainers?.extensionId).toBe(MS);
+    expect(info.serverDir).toBe('.vscode-server');
+  });
+
+  it('finds the Cursor provider', () => {
+    const info = detectEditor({ appName: 'Cursor', uriScheme: 'cursor', extensions: ['Anysphere.Remote-Containers'], commands: [ATTACH] });
+    expect(info.devContainers?.extensionId).toBe('anysphere.remote-containers');
+    expect(info.serverDir).toBe('.cursor-server');
+  });
+
+  it('falls back to the attach command when the provider id is unknown', () => {
+    const info = detectEditor({ appName: 'Antigravity', uriScheme: 'antigravity', extensions: [], commands: [ATTACH] });
+    expect(info.devContainers?.attachCommand).toBe(ATTACH);
+  });
+
+  it('no provider → code-server; openMode setting respected', () => {
+    const none = detectEditor({ appName: 'VSCodium', uriScheme: 'vscodium', extensions: [], commands: [] });
+    const has = detectEditor({ appName: 'Visual Studio Code', uriScheme: 'vscode', extensions: [MS], commands: [ATTACH] });
+    expect(none.devContainers).toBeUndefined();
+    expect(chooseOpenMode(none, 'auto').mode).toBe('code-server');
+    expect(chooseOpenMode(none, 'devcontainers')).toMatchObject({ mode: 'code-server', reason: expect.stringMatching(/no Dev Containers/) });
+    expect(chooseOpenMode(has, 'auto').mode).toBe('devcontainers');
+    expect(chooseOpenMode(has, 'code-server').mode).toBe('code-server');
+  });
+});
+
+describe('attach helpers', () => {
+  const sb = (folders: string[], mode: 'per-project' | 'shared' = 'per-project'): Sandbox => ({
+    config: newConfig({ name: 'demo', folders, mode, aiTools: [{ id: 'anthropic.claude-code', kind: 'extension' }, { id: 'aider', kind: 'cli' }] }),
+    state: 'running',
+    containerName: 'ai-sandbox-demo',
+    ports: [],
+  });
+
+  it('authority round-trips', () => {
+    const a = attachedContainerAuthority('ai-sandbox-demo');
+    expect(a).toMatch(/^attached-container\+[0-9a-f]+$/);
+    expect(containerFromAuthority(a)).toBe('ai-sandbox-demo');
+    expect(sandboxNameFromContainer(containerFromAuthority(a))).toBe('demo');
+    expect(containerFromAuthority('ssh-remote+host')).toBeUndefined();
+  });
+
+  it('nameConfigs path is a sibling of our global storage', () => {
+    expect(nameConfigFile('/u/.config/Code/User/globalStorage/ahmadteeb.ai-sandbox', MS, 'ai-sandbox-demo')).toBe(
+      `/u/.config/Code/User/globalStorage/${MS}/nameConfigs/ai-sandbox-demo.json`,
+    );
+  });
+
+  it('nameConfig lists only extensions, as dev, first folder', () => {
+    expect(nameConfig(sb(['/p/app']))).toEqual({ workspaceFolder: '/workspaces/app', remoteUser: 'dev', extensions: ['anthropic.claude-code'] });
+  });
+
+  it('shared-mode workspace file lists every folder and lives in the home volume', () => {
+    const wf = workspaceFile(sb(['/p/a', '/q/b'], 'shared'));
+    expect(wf.path).toBe('/home/dev/.ai-sandbox/demo.code-workspace');
+    expect(JSON.parse(wf.content).folders).toEqual([{ path: '/workspaces/a' }, { path: '/workspaces/b' }]);
+  });
+});

@@ -4,12 +4,13 @@ import { resolveClis } from './catalog/catalog';
 import { DockerCli } from './docker/cli';
 import { hostInfo } from './docker/detect';
 import { chooseOpenMode } from './editor/detect';
+import { resumePendingInstalls } from './editor/devcontainers';
 import { SandboxManager } from './sandbox/manager';
 import { registerCommands } from './ui/commands';
 import { output } from './ui/errors';
 import { dockerPath, openMode } from './ui/settings';
 import { AppState } from './ui/state';
-import { StatusBar } from './ui/statusBar';
+import { currentSandboxName, StatusBar } from './ui/statusBar';
 import { SandboxTree } from './ui/treeView';
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
@@ -34,7 +35,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   registerCommands({ context, manager, state, tree, statusBar });
 
   void state.refreshDocker().then((st) => {
-    if (st.state === 'ready') manager.watchEvents();
+    if (st.state !== 'ready') return;
+    manager.watchEvents();
+    void resumePendingInstalls(context, manager, state.editor, currentSandboxName()).catch((e) => output().appendLine(String(e)));
   });
   context.subscriptions.push(
     state.onDidChange(() => state.docker.state === 'ready' && manager.watchEvents()),

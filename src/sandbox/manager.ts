@@ -376,8 +376,11 @@ export class SandboxManager {
   }
 
   /** Run a command inside the sandbox as dev. */
-  exec(id: string, cmd: string[], opts: { user?: string; token?: CancelToken } = {}) {
-    return this.nameOf(id).then((n) => this.deps.cli.run(['exec', '-u', opts.user ?? 'dev', n, ...cmd], { token: opts.token }));
+  exec(id: string, cmd: string[], opts: { user?: string; token?: CancelToken; input?: string; detach?: boolean; env?: Record<string, string>; allowFailure?: boolean } = {}) {
+    const flags = [...(opts.input !== undefined ? ['-i'] : []), ...(opts.detach ? ['-d'] : []), ...Object.entries(opts.env ?? {}).flatMap(([k, v]) => ['-e', `${k}=${v}`])];
+    return this.nameOf(id).then((n) =>
+      this.deps.cli.run(['exec', ...flags, '-u', opts.user ?? 'dev', n, ...cmd], { token: opts.token, input: opts.input, allowFailure: opts.allowFailure }),
+    );
   }
 
   /** Stream `docker events` for sandbox containers; fires onDidChange (debounced). */
