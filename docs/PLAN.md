@@ -315,10 +315,10 @@ Rules for every phase:
 - [x] Hello-world activation compiles; `npm run check` green.
 
 ### Phase 1 — Docker layer
-- [ ] `docker/cli.ts`: `run(args, opts)` → `{stdout, stderr, code}`; `stream(args, onLine, token)`; JSON helpers
+- [x] `docker/cli.ts`: `run(args, opts)` → `{stdout, stderr, code}`; `stream(args, onLine, token)`; JSON helpers
       (`--format '{{json .}}'`); typed errors (`DockerNotFound`, `DaemonDown`, `PermissionDenied`, `CommandFailed`).
-- [ ] `docker/detect.ts`: installed/running/version/OS/arch/host cpus & memory; Linux docker-group permission hint.
-- [ ] Unit tests with a fake spawn.
+- [x] `docker/detect.ts`: installed/running/version/OS/arch/host cpus & memory; Linux docker-group permission hint.
+- [x] Unit tests with a fake spawn.
 
 ### Phase 2 — Sandbox core
 - [ ] `types.ts`, `labels.ts` (encode/decode + schemaVersion migration stub).
