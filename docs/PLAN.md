@@ -345,9 +345,9 @@ Rules for every phase:
 - [x] Edit flow: open wizard prefilled from an existing sandbox → "Rebuild required" summary.
 
 ### Phase 5 — AI catalog
-- [ ] `catalog.json` (§6) + loader + registry filter.
-- [ ] Live search clients (Marketplace / Open VSX) with timeout, cache, dedupe against catalog.
-- [ ] Wizard step 4 wired; CLI tools add required toolchains; tests for filtering and query parsing.
+- [x] `catalog.json` (§6) + loader + registry filter.
+- [x] Live search clients (Marketplace / Open VSX) with timeout, cache, dedupe against catalog.
+- [x] Wizard step 4 wired; CLI tools add required toolchains; tests for filtering and query parsing.
 
 ### Phase 6 — Open in editor
 - [ ] `editor/detect.ts` detection table + tests (mock appName/extensions/commands).

@@ -1,4 +1,4 @@
-import type { CatalogEntry, RegistryKind } from './catalog';
+import { CATALOG, type CatalogEntry, type RegistryKind } from './catalog';
 
 export const MARKETPLACE_URL = 'https://marketplace.visualstudio.com/_apis/public/gallery/extensionquery';
 export const OPENVSX_URL = 'https://open-vsx.org/api/-/search';
@@ -41,8 +41,9 @@ export async function searchRegistry(registry: RegistryKind, query: string, fetc
   }
 }
 
-function dedupe(items: CatalogEntry[]): CatalogEntry[] {
-  const seen = new Set<string>();
+/** Drop duplicates and anything already in the curated catalog. */
+export function dedupe(items: CatalogEntry[], catalog = CATALOG): CatalogEntry[] {
+  const seen = new Set<string>(catalog.flatMap((e) => (e.extensionId ? [e.extensionId.toLowerCase()] : [])));
   return items.filter((e) => {
     const id = e.extensionId!.toLowerCase();
     if (seen.has(id)) return false;
