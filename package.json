@@ -41,15 +41,443 @@
     "ui"
   ],
   "main": "./dist/extension.js",
-  "activationEvents": [],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "aiSandbox",
+          "title": "AI Sandbox",
+          "icon": "media/activitybar.svg"
+        }
+      ]
+    },
+    "views": {
+      "aiSandbox": [
+        {
+          "id": "aiSandbox.sandboxes",
+          "name": "Sandboxes",
+          "icon": "media/activitybar.svg",
+          "contextualTitle": "AI Sandbox"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "aiSandbox.sandboxes",
+        "when": "aiSandbox.dockerState == not-installed",
+        "contents": "Docker was not found. AI Sandbox needs Docker to create isolated environments.\n[Install Docker](command:aiSandbox.installDocker)\n[Check again](command:aiSandbox.checkDocker)\nAlready installed somewhere else? Set [aiSandbox.dockerPath](command:workbench.action.openSettings?%5B%22aiSandbox.dockerPath%22%5D)."
+      },
+      {
+        "view": "aiSandbox.sandboxes",
+        "when": "aiSandbox.dockerState == daemon-down",
+        "contents": "Docker is installed but the daemon is not running.\n[Start Docker](command:aiSandbox.startDocker)\n[Check again](command:aiSandbox.checkDocker)\nOn Linux run `sudo systemctl start docker`."
+      },
+      {
+        "view": "aiSandbox.sandboxes",
+        "when": "aiSandbox.dockerState == permission-denied",
+        "contents": "Docker is running but your user can't access it. On Linux add yourself to the docker group: `sudo usermod -aG docker $USER`, then log out and back in.\n[Check again](command:aiSandbox.checkDocker)"
+      },
+      {
+        "view": "aiSandbox.sandboxes",
+        "when": "aiSandbox.dockerState == ready && !aiSandbox.hasSandboxes",
+        "contents": "Run AI agents and extensions inside an isolated Docker sandbox instead of on your machine. Only the project folder you pick is shared.\n[Create your first Sandbox](command:aiSandbox.newSandbox)\nNew here? [Open the walkthrough](command:aiSandbox.openWalkthrough)."
+      }
+    ],
     "commands": [
       {
-        "command": "aiSandbox.hello",
-        "title": "Hello",
+        "command": "aiSandbox.newSandbox",
+        "title": "New Sandbox",
+        "category": "AI Sandbox",
+        "icon": "$(add)"
+      },
+      {
+        "command": "aiSandbox.refresh",
+        "title": "Refresh",
+        "category": "AI Sandbox",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "aiSandbox.openSettings",
+        "title": "Settings",
+        "category": "AI Sandbox",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "aiSandbox.checkDocker",
+        "title": "Check Docker Again",
+        "category": "AI Sandbox",
+        "icon": "$(debug-restart)"
+      },
+      {
+        "command": "aiSandbox.installDocker",
+        "title": "Install Docker",
+        "category": "AI Sandbox"
+      },
+      {
+        "command": "aiSandbox.startDocker",
+        "title": "Start Docker",
+        "category": "AI Sandbox"
+      },
+      {
+        "command": "aiSandbox.openWalkthrough",
+        "title": "Get Started",
+        "category": "AI Sandbox"
+      },
+      {
+        "command": "aiSandbox.openInEditor",
+        "title": "Open in Editor",
+        "category": "AI Sandbox",
+        "icon": "$(remote)"
+      },
+      {
+        "command": "aiSandbox.openTerminal",
+        "title": "Open Terminal",
+        "category": "AI Sandbox",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "aiSandbox.openDashboard",
+        "title": "Open Dashboard",
+        "category": "AI Sandbox",
+        "icon": "$(dashboard)"
+      },
+      {
+        "command": "aiSandbox.start",
+        "title": "Start",
+        "category": "AI Sandbox",
+        "icon": "$(debug-start)"
+      },
+      {
+        "command": "aiSandbox.stop",
+        "title": "Stop",
+        "category": "AI Sandbox",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "aiSandbox.restart",
+        "title": "Restart",
+        "category": "AI Sandbox",
+        "icon": "$(debug-restart)"
+      },
+      {
+        "command": "aiSandbox.rebuild",
+        "title": "Rebuild",
+        "category": "AI Sandbox",
+        "icon": "$(tools)"
+      },
+      {
+        "command": "aiSandbox.edit",
+        "title": "Edit\u2026",
+        "category": "AI Sandbox",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "aiSandbox.duplicate",
+        "title": "Duplicate",
+        "category": "AI Sandbox",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "aiSandbox.copyDockerCommand",
+        "title": "Copy docker Command",
+        "category": "AI Sandbox",
+        "icon": "$(clippy)"
+      },
+      {
+        "command": "aiSandbox.showLogs",
+        "title": "Show Logs",
+        "category": "AI Sandbox",
+        "icon": "$(output)"
+      },
+      {
+        "command": "aiSandbox.delete",
+        "title": "Delete\u2026",
+        "category": "AI Sandbox",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "aiSandbox.unsandboxedWarning",
+        "title": "AI Not Sandboxed: Options",
+        "category": "AI Sandbox"
+      },
+      {
+        "command": "aiSandbox.showOutput",
+        "title": "Show Extension Log",
         "category": "AI Sandbox"
       }
-    ]
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "aiSandbox.unsandboxedWarning",
+          "when": "false"
+        },
+        {
+          "command": "aiSandbox.openInEditor",
+          "when": "aiSandbox.dockerState == ready && aiSandbox.hasSandboxes"
+        },
+        {
+          "command": "aiSandbox.openTerminal",
+          "when": "aiSandbox.dockerState == ready && aiSandbox.hasSandboxes"
+        },
+        {
+          "command": "aiSandbox.openDashboard",
+          "when": "aiSandbox.dockerState == ready && aiSandbox.hasSandboxes"
+        },
+        {
+          "command": "aiSandbox.start",
+          "when": "aiSandbox.dockerState == ready && aiSandbox.hasSandboxes"
+        },
+        {
+          "command": "aiSandbox.stop",
+          "when": "aiSandbox.dockerState == ready && aiSandbox.hasSandboxes"
+        },
+        {
+          "command": "aiSandbox.restart",
+          "when": "aiSandbox.dockerState == ready && aiSandbox.hasSandboxes"
+        },
+        {
+          "command": "aiSandbox.rebuild",
+          "when": "aiSandbox.dockerState == ready && aiSandbox.hasSandboxes"
+        },
+        {
+          "command": "aiSandbox.edit",
+          "when": "aiSandbox.dockerState == ready && aiSandbox.hasSandboxes"
+        },
+        {
+          "command": "aiSandbox.duplicate",
+          "when": "aiSandbox.dockerState == ready && aiSandbox.hasSandboxes"
+        },
+        {
+          "command": "aiSandbox.copyDockerCommand",
+          "when": "aiSandbox.dockerState == ready && aiSandbox.hasSandboxes"
+        },
+        {
+          "command": "aiSandbox.showLogs",
+          "when": "aiSandbox.dockerState == ready && aiSandbox.hasSandboxes"
+        },
+        {
+          "command": "aiSandbox.delete",
+          "when": "aiSandbox.dockerState == ready && aiSandbox.hasSandboxes"
+        },
+        {
+          "command": "aiSandbox.newSandbox",
+          "when": "aiSandbox.dockerState == ready"
+        },
+        {
+          "command": "aiSandbox.installDocker",
+          "when": "aiSandbox.dockerState == not-installed"
+        },
+        {
+          "command": "aiSandbox.startDocker",
+          "when": "aiSandbox.dockerState == daemon-down"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "aiSandbox.start",
+          "when": "view == aiSandbox.sandboxes && viewItem == sandbox.stopped",
+          "group": "inline@1"
+        },
+        {
+          "command": "aiSandbox.stop",
+          "when": "view == aiSandbox.sandboxes && viewItem == sandbox.running",
+          "group": "inline@1"
+        },
+        {
+          "command": "aiSandbox.openInEditor",
+          "when": "view == aiSandbox.sandboxes && viewItem =~ /^sandbox\\.(running|stopped)$/",
+          "group": "inline@2"
+        },
+        {
+          "command": "aiSandbox.openTerminal",
+          "when": "view == aiSandbox.sandboxes && viewItem =~ /^sandbox\\.(running|stopped)$/",
+          "group": "inline@3"
+        },
+        {
+          "command": "aiSandbox.openInEditor",
+          "when": "view == aiSandbox.sandboxes && viewItem =~ /^sandbox\\.(running|stopped)$/",
+          "group": "1_open@1"
+        },
+        {
+          "command": "aiSandbox.openTerminal",
+          "when": "view == aiSandbox.sandboxes && viewItem =~ /^sandbox\\.(running|stopped)$/",
+          "group": "1_open@2"
+        },
+        {
+          "command": "aiSandbox.openDashboard",
+          "when": "view == aiSandbox.sandboxes && viewItem =~ /^sandbox\\./",
+          "group": "1_open@3"
+        },
+        {
+          "command": "aiSandbox.start",
+          "when": "view == aiSandbox.sandboxes && viewItem == sandbox.stopped",
+          "group": "2_lifecycle@1"
+        },
+        {
+          "command": "aiSandbox.stop",
+          "when": "view == aiSandbox.sandboxes && viewItem == sandbox.running",
+          "group": "2_lifecycle@2"
+        },
+        {
+          "command": "aiSandbox.restart",
+          "when": "view == aiSandbox.sandboxes && viewItem == sandbox.running",
+          "group": "2_lifecycle@3"
+        },
+        {
+          "command": "aiSandbox.rebuild",
+          "when": "view == aiSandbox.sandboxes && viewItem =~ /^sandbox\\.(running|stopped)$/",
+          "group": "2_lifecycle@4"
+        },
+        {
+          "command": "aiSandbox.edit",
+          "when": "view == aiSandbox.sandboxes && viewItem =~ /^sandbox\\./",
+          "group": "3_config@1"
+        },
+        {
+          "command": "aiSandbox.duplicate",
+          "when": "view == aiSandbox.sandboxes && viewItem =~ /^sandbox\\./",
+          "group": "3_config@2"
+        },
+        {
+          "command": "aiSandbox.copyDockerCommand",
+          "when": "view == aiSandbox.sandboxes && viewItem =~ /^sandbox\\./",
+          "group": "3_config@3"
+        },
+        {
+          "command": "aiSandbox.showLogs",
+          "when": "view == aiSandbox.sandboxes && viewItem =~ /^sandbox\\.(running|stopped)$/",
+          "group": "4_logs@1"
+        },
+        {
+          "command": "aiSandbox.delete",
+          "when": "view == aiSandbox.sandboxes && viewItem =~ /^sandbox\\./",
+          "group": "9_delete@1"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "aiSandbox.newSandbox",
+          "when": "view == aiSandbox.sandboxes && aiSandbox.dockerState == ready",
+          "group": "navigation@1"
+        },
+        {
+          "command": "aiSandbox.refresh",
+          "when": "view == aiSandbox.sandboxes",
+          "group": "navigation@2"
+        },
+        {
+          "command": "aiSandbox.openSettings",
+          "when": "view == aiSandbox.sandboxes",
+          "group": "navigation@3"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "aiSandbox.newSandbox",
+          "when": "explorerResourceIsFolder && aiSandbox.dockerState == ready",
+          "group": "z_aiSandbox"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "AI Sandbox",
+      "properties": {
+        "aiSandbox.defaultUbuntu": {
+          "type": "string",
+          "enum": [
+            "24.04",
+            "22.04"
+          ],
+          "default": "24.04",
+          "description": "Ubuntu version preselected for new sandboxes."
+        },
+        "aiSandbox.defaultResources": {
+          "type": "object",
+          "default": {
+            "cpus": 2,
+            "memoryGb": 4,
+            "pids": 512
+          },
+          "properties": {
+            "cpus": {
+              "type": "number",
+              "minimum": 0.5
+            },
+            "memoryGb": {
+              "type": "number",
+              "minimum": 1
+            },
+            "pids": {
+              "type": "integer",
+              "minimum": 64
+            }
+          },
+          "additionalProperties": false,
+          "description": "Default resource limits for new sandboxes."
+        },
+        "aiSandbox.defaultNetwork": {
+          "type": "string",
+          "enum": [
+            "full",
+            "none"
+          ],
+          "enumDescriptions": [
+            "Full network access",
+            "No network (--network none); AI tools that call APIs will not work"
+          ],
+          "default": "full",
+          "description": "Default network mode for new sandboxes."
+        },
+        "aiSandbox.dockerPath": {
+          "type": "string",
+          "default": "docker",
+          "description": "Path to the docker CLI.",
+          "scope": "machine"
+        },
+        "aiSandbox.openMode": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "devcontainers",
+            "code-server"
+          ],
+          "enumDescriptions": [
+            "Use a Dev Containers extension when available, otherwise code-server",
+            "Always use the Dev Containers extension",
+            "Always use code-server inside the sandbox"
+          ],
+          "default": "auto",
+          "description": "How \"Open in Editor\" connects to a sandbox."
+        },
+        "aiSandbox.showUnsandboxedWarning": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn in the status bar when AI extensions run on the host."
+        },
+        "aiSandbox.codeServer.openIn": {
+          "type": "string",
+          "enum": [
+            "external",
+            "simpleBrowser"
+          ],
+          "default": "external",
+          "description": "Where to open code-server (fallback mode)."
+        }
+      }
+    },
+    "terminal": {
+      "profiles": [
+        {
+          "id": "aiSandbox.terminal",
+          "title": "AI Sandbox",
+          "icon": "shield"
+        }
+      ]
+    }
   },
   "scripts": {
     "build": "node esbuild.mjs",

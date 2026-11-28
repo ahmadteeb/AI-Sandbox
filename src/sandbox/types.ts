@@ -58,6 +58,8 @@ export const DEFAULT_RESOURCES: Resources = { cpus: 2, memoryGb: 4, pids: 512 };
 export interface CliInstall {
   key: string;
   install: string;
+  /** apt packages the installer needs (installed in the root stage). */
+  apt?: string[];
 }
 
 export const containerName = (name: string) => `ai-sandbox-${name}`;

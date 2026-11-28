@@ -330,11 +330,11 @@ Rules for every phase:
       (`grep Cap /proc/self/status`), verify no `/var/run/docker.sock`, then remove. Skipped if docker unavailable.
 
 ### Phase 3 — Native UI
-- [ ] Activity bar container + Sandboxes tree (states, icons, tooltips, children, inline + context menus).
-- [ ] viewsWelcome for the three states; Docker re-check command.
-- [ ] Commands palette entries (all prefixed "AI Sandbox:"), with `when` clauses so irrelevant ones hide.
-- [ ] Terminal integration + terminal profile.
-- [ ] Status bar (inside-sandbox indicator, unsandboxed-AI warning).
+- [x] Activity bar container + Sandboxes tree (states, icons, tooltips, children, inline + context menus).
+- [x] viewsWelcome for the three states; Docker re-check command.
+- [x] Commands palette entries (all prefixed "AI Sandbox:"), with `when` clauses so irrelevant ones hide.
+- [x] Terminal integration + terminal profile.
+- [x] Status bar (inside-sandbox indicator, unsandboxed-AI warning).
 
 ### Phase 4 — Webview foundation + Setup Wizard
 - [ ] `panel.ts`: strict CSP with nonce, `asWebviewUri`, typed message protocol (shared types), theme-aware CSS,

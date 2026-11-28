@@ -164,11 +164,12 @@ export class SandboxManager {
   imageOptions(c: SandboxConfig): ImageOptions {
     const uid = this.deps.host.uid && this.deps.host.uid > 0 ? this.deps.host.uid : 1000;
     const gid = this.deps.host.gid && this.deps.host.gid > 0 ? this.deps.host.gid : 1000;
+    const clis = this.deps.resolveClis(c.aiTools.filter((t) => t.kind === 'cli').map((t) => t.id));
     return {
       ubuntu: c.ubuntu,
       toolchains: c.toolchains,
-      clis: this.deps.resolveClis(c.aiTools.filter((t) => t.kind === 'cli').map((t) => t.id)),
-      aptPackages: c.extraAptPackages,
+      clis: clis.map(({ key, install }) => ({ key, install })),
+      aptPackages: [...c.extraAptPackages, ...clis.flatMap((x) => x.apt ?? [])],
       uid,
       gid,
       codeServer: this.deps.needsCodeServer(),
