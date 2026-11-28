@@ -26,14 +26,31 @@ export const environmentStep: StepModule = {
       'div',
       null,
       h('h1', { tabindex: '-1' }, 'Environment'),
-      h('p', { class: 'lead' }, 'Choose the base image and the toolchains to build into it. Nothing is preinstalled.'),
-      ctx.s.notes.length ? h('div', { class: 'banner', role: 'status' }, h('span', { class: 'codicon codicon-info' }), ctx.s.notes.join(' ')) : null,
+      h(
+        'p',
+        { class: 'lead' },
+        'Choose the base image and the toolchains to build into it. Nothing is preinstalled.',
+      ),
+      ctx.s.notes.length
+        ? h(
+            'div',
+            { class: 'banner', role: 'status' },
+            h('span', { class: 'codicon codicon-info' }),
+            ctx.s.notes.join(' '),
+          )
+        : null,
       card(
         'Ubuntu version',
         radioCards(
           'Ubuntu version',
           [
-            { value: '24.04', title: 'Ubuntu 24.04 LTS', description: 'Noble Numbat', badge: 'Recommended', icon: 'vm' },
+            {
+              value: '24.04',
+              title: 'Ubuntu 24.04 LTS',
+              description: 'Noble Numbat',
+              badge: 'Recommended',
+              icon: 'vm',
+            },
             { value: '22.04', title: 'Ubuntu 22.04 LTS', description: 'Jammy Jellyfish', icon: 'vm' },
           ],
           c.ubuntu,
@@ -47,7 +64,12 @@ export const environmentStep: StepModule = {
         'Toolchains',
         toggleCards(
           'Toolchains',
-          (Object.keys(TOOLCHAIN_INFO) as Toolchain[]).map((t) => ({ id: t, title: TOOLCHAIN_INFO[t].title, subtitle: TOOLCHAIN_INFO[t].note, icon: TOOLCHAIN_INFO[t].icon })),
+          (Object.keys(TOOLCHAIN_INFO) as Toolchain[]).map((t) => ({
+            id: t,
+            title: TOOLCHAIN_INFO[t].title,
+            subtitle: TOOLCHAIN_INFO[t].note,
+            icon: TOOLCHAIN_INFO[t].icon,
+          })),
           selected,
           (id, on) => {
             const t = id as Toolchain;
@@ -71,5 +93,6 @@ export const environmentStep: StepModule = {
       ),
     );
   },
-  invalid: (ctx) => ctx.s.config.extraAptPackages.find((p) => !validAptPackage(p)) && 'Fix the invalid apt package names.',
+  invalid: (ctx) =>
+    ctx.s.config.extraAptPackages.find((p) => !validAptPackage(p)) && 'Fix the invalid apt package names.',
 };

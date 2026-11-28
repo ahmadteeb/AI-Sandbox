@@ -11,7 +11,9 @@ export interface PanelOptions {
 }
 
 export function nonce(): string {
-  return randomBytes(16).toString('base64').replace(/[^A-Za-z0-9]/g, '');
+  return randomBytes(16)
+    .toString('base64')
+    .replace(/[^A-Za-z0-9]/g, '');
 }
 
 /** Strict CSP: only our own bundled scripts/styles (nonce), registry icons over https. */
@@ -25,9 +27,15 @@ export function csp(cspSource: string, n: string): string {
   ].join('; ');
 }
 
-export function renderHtml(webview: vscode.Webview, extensionUri: vscode.Uri, script: string, title: string): string {
+export function renderHtml(
+  webview: vscode.Webview,
+  extensionUri: vscode.Uri,
+  script: string,
+  title: string,
+): string {
   const n = nonce();
-  const asset = (f: string) => webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, 'dist', 'webview', f)).toString();
+  const asset = (f: string) =>
+    webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, 'dist', 'webview', f)).toString();
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -50,7 +58,11 @@ export class Panel<In, Out> implements vscode.Disposable {
   readonly panel: vscode.WebviewPanel;
   private readonly subs: vscode.Disposable[] = [];
 
-  constructor(context: vscode.ExtensionContext, o: PanelOptions, onMessage: (m: Out) => void | Promise<void>) {
+  constructor(
+    context: vscode.ExtensionContext,
+    o: PanelOptions,
+    onMessage: (m: Out) => void | Promise<void>,
+  ) {
     this.panel = vscode.window.createWebviewPanel(o.viewType, o.title, o.column ?? vscode.ViewColumn.Active, {
       enableScripts: true,
       retainContextWhenHidden: o.retainContextWhenHidden ?? false,

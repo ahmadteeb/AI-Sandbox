@@ -20,7 +20,11 @@ export function clearCache(): void {
 }
 
 /** Search the editor's extension registry. Never throws: failures become `error` ("search unavailable"). */
-export async function searchRegistry(registry: RegistryKind, query: string, fetchFn: Fetch = fetch): Promise<SearchResult> {
+export async function searchRegistry(
+  registry: RegistryKind,
+  query: string,
+  fetchFn: Fetch = fetch,
+): Promise<SearchResult> {
   const q = query.trim().slice(0, 100);
   const source = registry === 'marketplace' ? 'Marketplace' : 'Open VSX';
   if (!q) return { items: [], source };
@@ -30,12 +34,19 @@ export async function searchRegistry(registry: RegistryKind, query: string, fetc
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
   try {
-    const items = registry === 'marketplace' ? await searchMarketplace(q, fetchFn, ctl.signal) : await searchOpenVsx(q, fetchFn, ctl.signal);
+    const items =
+      registry === 'marketplace'
+        ? await searchMarketplace(q, fetchFn, ctl.signal)
+        : await searchOpenVsx(q, fetchFn, ctl.signal);
     const result = { items: dedupe(items).map((e) => ({ ...e, registries: [registry] })), source };
     cache.set(key, { at: Date.now(), result });
     return result;
   } catch (e) {
-    return { items: [], source, error: (e as Error).name === 'AbortError' ? 'request timed out' : 'registry not reachable' };
+    return {
+      items: [],
+      source,
+      error: (e as Error).name === 'AbortError' ? 'request timed out' : 'registry not reachable',
+    };
   } finally {
     clearTimeout(timer);
   }
@@ -64,7 +75,11 @@ interface MarketplaceResponse {
   }[];
 }
 
-export async function searchMarketplace(q: string, fetchFn: Fetch, signal?: AbortSignal): Promise<CatalogEntry[]> {
+export async function searchMarketplace(
+  q: string,
+  fetchFn: Fetch,
+  signal?: AbortSignal,
+): Promise<CatalogEntry[]> {
   const body = {
     filters: [
       {
@@ -91,26 +106,62 @@ export async function searchMarketplace(q: string, fetchFn: Fetch, signal?: Abor
   const json = (await res.json()) as MarketplaceResponse;
   return (json.results?.[0]?.extensions ?? []).map((e) => {
     const id = `${e.publisher.publisherName}.${e.extensionName}`.toLowerCase();
-    const iconUrl = e.versions?.[0]?.files?.find((f) => f.assetType === 'Microsoft.VisualStudio.Services.Icons.Small')?.source;
-    return entry(id, e.displayName || e.extensionName, e.shortDescription ?? '', e.publisher.displayName ?? e.publisher.publisherName, iconUrl, `https://marketplace.visualstudio.com/items?itemName=${id}`);
+    const iconUrl = e.versions?.[0]?.files?.find(
+      (f) => f.assetType === 'Microsoft.VisualStudio.Services.Icons.Small',
+    )?.source;
+    return entry(
+      id,
+      e.displayName || e.extensionName,
+      e.shortDescription ?? '',
+      e.publisher.displayName ?? e.publisher.publisherName,
+      iconUrl,
+      `https://marketplace.visualstudio.com/items?itemName=${id}`,
+    );
   });
 }
 
 interface OpenVsxResponse {
-  extensions: { namespace: string; name: string; displayName?: string; description?: string; files?: { icon?: string } }[];
+  extensions: {
+    namespace: string;
+    name: string;
+    displayName?: string;
+    description?: string;
+    files?: { icon?: string };
+  }[];
 }
 
-export async function searchOpenVsx(q: string, fetchFn: Fetch, signal?: AbortSignal): Promise<CatalogEntry[]> {
-  const res = await fetchFn(`${OPENVSX_URL}?query=${encodeURIComponent(q)}&size=12`, { signal, headers: { Accept: 'application/json' } });
+export async function searchOpenVsx(
+  q: string,
+  fetchFn: Fetch,
+  signal?: AbortSignal,
+): Promise<CatalogEntry[]> {
+  const res = await fetchFn(`${OPENVSX_URL}?query=${encodeURIComponent(q)}&size=12`, {
+    signal,
+    headers: { Accept: 'application/json' },
+  });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const json = (await res.json()) as OpenVsxResponse;
   return (json.extensions ?? []).map((e) => {
     const id = `${e.namespace}.${e.name}`.toLowerCase();
-    return entry(id, e.displayName || e.name, e.description ?? '', e.namespace, e.files?.icon, `https://open-vsx.org/extension/${e.namespace}/${e.name}`);
+    return entry(
+      id,
+      e.displayName || e.name,
+      e.description ?? '',
+      e.namespace,
+      e.files?.icon,
+      `https://open-vsx.org/extension/${e.namespace}/${e.name}`,
+    );
   });
 }
 
-function entry(id: string, name: string, description: string, publisher: string, iconUrl: string | undefined, homepage: string): CatalogEntry {
+function entry(
+  id: string,
+  name: string,
+  description: string,
+  publisher: string,
+  iconUrl: string | undefined,
+  homepage: string,
+): CatalogEntry {
   return {
     key: id,
     name,

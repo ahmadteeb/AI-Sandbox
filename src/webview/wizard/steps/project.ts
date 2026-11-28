@@ -36,17 +36,21 @@ function renderFolders(ctx: Ctx) {
               icon('folder'),
               h('span', { class: 'mono' }, f),
               ctx.s.folderErrors[f] ? h('span', { class: 'field-error' }, ctx.s.folderErrors[f]) : null,
-              h('button', {
-                type: 'button',
-                class: 'icon-btn',
-                'aria-label': `Remove ${f}`,
-                onclick: () => {
-                  c.folders = c.folders.filter((x) => x !== f);
-                  delete ctx.s.folderErrors[f];
-                  renderFolders(ctx);
-                  ctx.update();
+              h(
+                'button',
+                {
+                  type: 'button',
+                  class: 'icon-btn',
+                  'aria-label': `Remove ${f}`,
+                  onclick: () => {
+                    c.folders = c.folders.filter((x) => x !== f);
+                    delete ctx.s.folderErrors[f];
+                    renderFolders(ctx);
+                    ctx.update();
+                  },
                 },
-              }, icon('close')),
+                icon('close'),
+              ),
             ),
           ),
         )
@@ -54,11 +58,23 @@ function renderFolders(ctx: Ctx) {
     h(
       'div',
       { class: 'actions' },
-      button(shared ? 'Add folder…' : c.folders.length ? 'Change folder…' : 'Choose folder…', () => ctx.post({ type: 'pickFolders', multi: shared }), { icon: 'folder-opened' }),
+      button(
+        shared ? 'Add folder…' : c.folders.length ? 'Change folder…' : 'Choose folder…',
+        () => ctx.post({ type: 'pickFolders', multi: shared }),
+        { icon: 'folder-opened' },
+      ),
       ctx.s.init.workspaceFolders.length
-        ? button(shared && ctx.s.init.workspaceFolders.length > 1 ? 'Use all workspace folders' : 'Use current workspace folder', () =>
-            ctx.post({ type: 'validateFolders', folders: shared ? ctx.s.init.workspaceFolders : ctx.s.init.workspaceFolders.slice(0, 1) }),
-          { secondary: true, icon: 'root-folder' })
+        ? button(
+            shared && ctx.s.init.workspaceFolders.length > 1
+              ? 'Use all workspace folders'
+              : 'Use current workspace folder',
+            () =>
+              ctx.post({
+                type: 'validateFolders',
+                folders: shared ? ctx.s.init.workspaceFolders : ctx.s.init.workspaceFolders.slice(0, 1),
+              }),
+            { secondary: true, icon: 'root-folder' },
+          )
         : null,
     ),
   );
@@ -101,7 +117,11 @@ export const projectStep: StepModule = {
       'div',
       null,
       h('h1', { tabindex: '-1' }, 'Project'),
-      h('p', { class: 'lead' }, 'Pick the folder(s) the sandbox may see. Nothing else from your machine is mounted.'),
+      h(
+        'p',
+        { class: 'lead' },
+        'Pick the folder(s) the sandbox may see. Nothing else from your machine is mounted.',
+      ),
       card(
         'Sandbox layout',
         segmented(
@@ -118,7 +138,13 @@ export const projectStep: StepModule = {
             ctx.rerender();
           },
         ),
-        h('p', { class: 'hint' }, c.mode === 'shared' ? 'Several folders share one sandbox and open as a multi-root workspace.' : 'Recommended: each project gets its own isolated sandbox.'),
+        h(
+          'p',
+          { class: 'hint' },
+          c.mode === 'shared'
+            ? 'Several folders share one sandbox and open as a multi-root workspace.'
+            : 'Recommended: each project gets its own isolated sandbox.',
+        ),
       ),
       card('Folders', foldersEl),
       card(
@@ -128,7 +154,13 @@ export const projectStep: StepModule = {
           { class: 'field' },
           h('label', { for: nid }, 'Sandbox name'),
           nameInput,
-          h('small', { class: 'hint' }, ctx.isEdit ? 'The name of an existing sandbox cannot be changed.' : `Container: ai-sandbox-<name> · lowercase letters, digits and dashes`),
+          h(
+            'small',
+            { class: 'hint' },
+            ctx.isEdit
+              ? 'The name of an existing sandbox cannot be changed.'
+              : `Container: ai-sandbox-<name> · lowercase letters, digits and dashes`,
+          ),
           nameErr,
         ),
       ),

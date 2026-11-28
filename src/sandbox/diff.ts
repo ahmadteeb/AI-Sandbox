@@ -13,7 +13,11 @@ export function configChanges(a: SandboxConfig, b: SandboxConfig): string[] {
   cmp('Folders', a.folders, b.folders);
   cmp('Ubuntu', a.ubuntu, b.ubuntu);
   cmp('Toolchains', a.toolchains, b.toolchains);
-  cmp('AI tools', a.aiTools.map((t) => t.id), b.aiTools.map((t) => t.id));
+  cmp(
+    'AI tools',
+    a.aiTools.map((t) => t.id),
+    b.aiTools.map((t) => t.id),
+  );
   cmp('Extra apt packages', a.extraAptPackages, b.extraAptPackages);
   cmp('Network', a.network, b.network);
   cmp('CPUs', a.resources.cpus, b.resources.cpus);

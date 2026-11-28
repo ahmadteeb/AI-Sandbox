@@ -1,9 +1,20 @@
 export type SandboxMode = 'per-project' | 'shared';
 export type NetworkMode = 'full' | 'none';
 export type UbuntuVersion = '24.04' | '22.04';
-export type Toolchain = 'node' | 'python' | 'go' | 'rust' | 'java' | 'dotnet' | 'php' | 'ruby' | 'build-essential';
+export type Toolchain =
+  'node' | 'python' | 'go' | 'rust' | 'java' | 'dotnet' | 'php' | 'ruby' | 'build-essential';
 
-export const TOOLCHAINS: Toolchain[] = ['node', 'python', 'go', 'rust', 'java', 'dotnet', 'php', 'ruby', 'build-essential'];
+export const TOOLCHAINS: Toolchain[] = [
+  'node',
+  'python',
+  'go',
+  'rust',
+  'java',
+  'dotnet',
+  'php',
+  'ruby',
+  'build-essential',
+];
 export const UBUNTU_VERSIONS: UbuntuVersion[] = ['24.04', '22.04'];
 
 /** id = publisher.name for extensions, catalog key for CLIs */

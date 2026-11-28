@@ -22,7 +22,17 @@ const snap = (ctx: Ctx): BuildSnapshot => (ctx.s.build ??= { rows: {}, log: [] }
 
 function renderRows(ctx: Ctx) {
   const b = snap(ctx);
-  listEl?.replaceChildren(progressList(BUILD_ROWS.map((r) => ({ id: r.id, title: r.title, status: b.rows[r.id]?.status ?? 'pending', detail: b.rows[r.id]?.detail, ms: b.rows[r.id]?.ms }))));
+  listEl?.replaceChildren(
+    progressList(
+      BUILD_ROWS.map((r) => ({
+        id: r.id,
+        title: r.title,
+        status: b.rows[r.id]?.status ?? 'pending',
+        detail: b.rows[r.id]?.detail,
+        ms: b.rows[r.id]?.ms,
+      })),
+    ),
+  );
 }
 
 function renderResult(ctx: Ctx) {
@@ -34,13 +44,20 @@ function renderResult(ctx: Ctx) {
   resultEl.replaceChildren(
     errorState(
       r.error,
-      button('Retry', () => {
-        ctx.s.build = { rows: {}, log: [] };
-        ctx.rerender();
-        ctx.post({ type: 'create', config: ctx.s.config });
-      }, { icon: 'debug-restart' }),
+      button(
+        'Retry',
+        () => {
+          ctx.s.build = { rows: {}, log: [] };
+          ctx.rerender();
+          ctx.post({ type: 'create', config: ctx.s.config });
+        },
+        { icon: 'debug-restart' },
+      ),
       button('Copy log', () => ctx.post({ type: 'copy', text: log() }), { secondary: true, icon: 'copy' }),
-      button('Open issue', () => ctx.post({ type: 'openIssue', log: log(), error: r.error }), { secondary: true, icon: 'github' }),
+      button('Open issue', () => ctx.post({ type: 'openIssue', log: log(), error: r.error }), {
+        secondary: true,
+        icon: 'github',
+      }),
       button('Back to review', () => ctx.goTo(5), { secondary: true }),
     ),
   );
@@ -74,18 +91,38 @@ export const buildStep: StepModule = {
   title: 'Build',
   render(ctx) {
     listEl = h('div', { 'aria-live': 'polite' });
-    logEl = h('pre', { class: 'log', tabindex: '0', 'aria-label': 'Build log', role: 'log' }) as HTMLPreElement;
+    logEl = h('pre', {
+      class: 'log',
+      tabindex: '0',
+      'aria-label': 'Build log',
+      role: 'log',
+    }) as HTMLPreElement;
     logEl.textContent = snap(ctx).log.join('\n');
     resultEl = h('div');
-    cancelEl = button('Cancel', () => ctx.post({ type: 'cancelBuild' }), { secondary: true, icon: 'stop-circle' });
+    cancelEl = button('Cancel', () => ctx.post({ type: 'cancelBuild' }), {
+      secondary: true,
+      icon: 'stop-circle',
+    });
     const el = h(
       'div',
       null,
-      h('h1', { tabindex: '-1' }, ctx.isEdit ? `Rebuilding ${ctx.s.config.name}` : `Building ${ctx.s.config.name}`),
-      h('p', { class: 'lead' }, 'The first build downloads packages and can take a few minutes. Later builds with the same options reuse the cached image.'),
+      h(
+        'h1',
+        { tabindex: '-1' },
+        ctx.isEdit ? `Rebuilding ${ctx.s.config.name}` : `Building ${ctx.s.config.name}`,
+      ),
+      h(
+        'p',
+        { class: 'lead' },
+        'The first build downloads packages and can take a few minutes. Later builds with the same options reuse the cached image.',
+      ),
       resultEl,
       h('section', { class: 'card' }, listEl, h('div', { class: 'actions' }, cancelEl)),
-      h('vscode-collapsible', { heading: 'Live log', open: true }, h('div', { class: 'collapsible-body' }, logEl)),
+      h(
+        'vscode-collapsible',
+        { heading: 'Live log', open: true },
+        h('div', { class: 'collapsible-body' }, logEl),
+      ),
     );
     renderRows(ctx);
     renderResult(ctx);

@@ -1,10 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { generateDockerfile, imageHash, imageTag, type ImageOptions } from '../../src/sandbox/dockerfile';
 import { decodeConfig, encodeConfig, labelsFor, migrate } from '../../src/sandbox/labels';
-import { assertSafe, createArgs, shellQuote, validateFolder, workspaceTargets } from '../../src/sandbox/runArgs';
+import {
+  assertSafe,
+  createArgs,
+  shellQuote,
+  validateFolder,
+  workspaceTargets,
+} from '../../src/sandbox/runArgs';
 import { newConfig, slugify, suggestName, validateConfig, validateName } from '../../src/sandbox/manager';
 
-const base: ImageOptions = { ubuntu: '24.04', toolchains: [], clis: [], aptPackages: [], uid: 1000, gid: 1000, codeServer: false };
+const base: ImageOptions = {
+  ubuntu: '24.04',
+  toolchains: [],
+  clis: [],
+  aptPackages: [],
+  uid: 1000,
+  gid: 1000,
+  codeServer: false,
+};
 const claude = { key: 'claude-code-cli', install: 'npm install -g @anthropic-ai/claude-code' };
 const aider = { key: 'aider', install: 'pipx install aider-chat' };
 
@@ -24,7 +38,8 @@ describe('dockerfile', () => {
     'code-server': { ...base, toolchains: ['go'], codeServer: true },
     'rust only': { ...base, toolchains: ['rust'] },
   };
-  for (const [name, o] of Object.entries(configs)) it(`snapshot: ${name}`, () => expect(generateDockerfile(o)).toMatchSnapshot());
+  for (const [name, o] of Object.entries(configs))
+    it(`snapshot: ${name}`, () => expect(generateDockerfile(o)).toMatchSnapshot());
 
   it('runs as non-root and never adds sudo', () => {
     const d = generateDockerfile(configs.everything);
@@ -41,10 +56,24 @@ describe('dockerfile', () => {
   });
 
   it('is deterministic regardless of input order', () => {
-    const a = { ...base, toolchains: ['go', 'node'] as const, clis: [claude, aider], aptPackages: ['b', 'a', 'a'] };
-    const b = { ...base, toolchains: ['node', 'go'] as const, clis: [aider, claude], aptPackages: ['a', 'b'] };
-    expect(generateDockerfile({ ...a, toolchains: [...a.toolchains] })).toBe(generateDockerfile({ ...b, toolchains: [...b.toolchains] }));
-    expect(imageHash({ ...a, toolchains: [...a.toolchains] })).toBe(imageHash({ ...b, toolchains: [...b.toolchains] }));
+    const a = {
+      ...base,
+      toolchains: ['go', 'node'] as const,
+      clis: [claude, aider],
+      aptPackages: ['b', 'a', 'a'],
+    };
+    const b = {
+      ...base,
+      toolchains: ['node', 'go'] as const,
+      clis: [aider, claude],
+      aptPackages: ['a', 'b'],
+    };
+    expect(generateDockerfile({ ...a, toolchains: [...a.toolchains] })).toBe(
+      generateDockerfile({ ...b, toolchains: [...b.toolchains] }),
+    );
+    expect(imageHash({ ...a, toolchains: [...a.toolchains] })).toBe(
+      imageHash({ ...b, toolchains: [...b.toolchains] }),
+    );
   });
 
   it('hash changes with uid and toolchains; tag format', () => {
@@ -54,7 +83,9 @@ describe('dockerfile', () => {
   });
 
   it('rejects malicious apt package names', () => {
-    expect(() => generateDockerfile({ ...base, aptPackages: ['curl; rm -rf /'] })).toThrow(/Invalid apt package/);
+    expect(() => generateDockerfile({ ...base, aptPackages: ['curl; rm -rf /'] })).toThrow(
+      /Invalid apt package/,
+    );
   });
 });
 
@@ -92,7 +123,17 @@ describe('runArgs', () => {
   });
 
   it('never contains forbidden mounts or flags', () => {
-    for (const bad of ['--privileged', 'docker.sock', '.ssh', '.aws', '.gnupg', '.config', '.gitconfig', '--cap-add', '-v']) {
+    for (const bad of [
+      '--privileged',
+      'docker.sock',
+      '.ssh',
+      '.aws',
+      '.gnupg',
+      '.config',
+      '.gitconfig',
+      '--cap-add',
+      '-v',
+    ]) {
       expect(args).not.toContain(bad);
       for (const m of args.filter((a) => a.startsWith('type='))) expect(m).not.toContain(bad);
     }
@@ -109,7 +150,11 @@ describe('runArgs', () => {
 
   it('binds ports to 127.0.0.1 only and drops them for network none', () => {
     expect(args).toContain('127.0.0.1:3001:3000');
-    const none = createArgs({ config: { ...cfg, network: 'none' }, image: 'img', ports: [{ container: 3000, host: 3000 }] });
+    const none = createArgs({
+      config: { ...cfg, network: 'none' },
+      image: 'img',
+      ports: [{ container: 3000, host: 3000 }],
+    });
     expect(none).toContain('--network=none');
     expect(none).not.toContain('-p');
   });
@@ -124,7 +169,10 @@ describe('runArgs', () => {
   });
 
   it('workspaceTargets handles windows paths', () => {
-    expect(workspaceTargets(['C:\\Users\\me\\My App', 'D:\\x\\My App'])).toEqual(['/workspaces/My-App', '/workspaces/My-App-2']);
+    expect(workspaceTargets(['C:\\Users\\me\\My App', 'D:\\x\\My App'])).toEqual([
+      '/workspaces/My-App',
+      '/workspaces/My-App-2',
+    ]);
   });
 
   it('shellQuote', () => expect(shellQuote(['echo', "it's", 'a b'])).toBe(`echo 'it'\\''s' 'a b'`));
@@ -141,6 +189,8 @@ describe('validateFolder', () => {
     ['/home/u/.aws', /\.aws/],
     ['/var/run/docker.sock', /socket/],
     ['relative/path', /absolute/],
+    ['/home/u/p,dst=/etc', /commas/],
+    ['/home/u/"q"', /quotes/],
   ])('rejects %s', (f, re) => expect(validateFolder(f, home, 'linux')).toMatch(re));
   it('accepts project folders', () => {
     expect(validateFolder('/home/u/projects/app', home, 'linux')).toBeUndefined();
@@ -169,6 +219,8 @@ describe('names', () => {
   it('validateConfig collects errors', () => {
     const e = validateConfig(newConfig({ name: 'x', folders: [] }), [], '/home/u', 'linux');
     expect(Object.keys(e).sort()).toEqual(['folders', 'name']);
-    expect(validateConfig(newConfig({ name: 'good', folders: ['/home/u/p'] }), [], '/home/u', 'linux')).toEqual({});
+    expect(
+      validateConfig(newConfig({ name: 'good', folders: ['/home/u/p'] }), [], '/home/u', 'linux'),
+    ).toEqual({});
   });
 });

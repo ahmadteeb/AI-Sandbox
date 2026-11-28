@@ -15,10 +15,17 @@ function norm(p: string, win: boolean): string {
 }
 
 /** Returns an error message when a host folder is not allowed to be mounted. */
-export function validateFolder(folder: string, homeDir: string, platform: NodeJS.Platform = process.platform): string | undefined {
+export function validateFolder(
+  folder: string,
+  homeDir: string,
+  platform: NodeJS.Platform = process.platform,
+): string | undefined {
   const win = platform === 'win32';
   const p = path[win ? 'win32' : 'posix'];
   if (!p.isAbsolute(folder)) return 'Folder must be an absolute path.';
+  // --mount values are CSV: a comma or quote would split the value or inject mount options.
+  if (/[,"\n]/.test(folder))
+    return 'Folder paths containing commas, quotes or newlines are not supported — rename the folder.';
   const f = norm(folder, win);
   const home = norm(homeDir, win);
   const root = norm(p.parse(f).root, win);
@@ -61,7 +68,9 @@ export function createArgs({ config, image, ports }: RunArgsInput): string[] {
     '--mount',
     `type=volume,src=${homeVolume(c.name)},dst=/home/dev`,
   ];
-  workspaceTargets(c.folders).forEach((dst, i) => args.push('--mount', `type=bind,src=${c.folders[i]},dst=${dst}`));
+  workspaceTargets(c.folders).forEach((dst, i) =>
+    args.push('--mount', `type=bind,src=${c.folders[i]},dst=${dst}`),
+  );
   if (c.network === 'none') args.push('--network=none');
   else for (const p of ports) args.push('-p', `127.0.0.1:${p.host}:${p.container}`);
   const env: Record<string, string> = { ...c.env, AI_SANDBOX: '1', AI_SANDBOX_NAME: c.name };
@@ -87,23 +96,29 @@ export function assertSafe(args: string[]): void {
     /--device/,
     /--volumes-from/,
   ];
-  for (const re of bad) if (re.test(joined)) throw new Error(`Refusing unsafe docker argument (${re.source}).`);
+  for (const re of bad)
+    if (re.test(joined)) throw new Error(`Refusing unsafe docker argument (${re.source}).`);
   if (!args.includes('--cap-drop=ALL') || !args.includes('--security-opt=no-new-privileges'))
     throw new Error('Security defaults missing from docker create arguments.');
   for (let i = 0; i < args.length; i++) {
-    if (args[i] === '-p' && !args[i + 1]?.startsWith('127.0.0.1:')) throw new Error('Ports must bind to 127.0.0.1.');
-    if ((args[i] === '-v' || args[i] === '--volume')) throw new Error('Use --mount, not -v.');
+    if (args[i] === '-p' && !args[i + 1]?.startsWith('127.0.0.1:'))
+      throw new Error('Ports must bind to 127.0.0.1.');
+    if (args[i] === '-v' || args[i] === '--volume') throw new Error('Use --mount, not -v.');
   }
 }
 
 /** Render args as a copy-pasteable shell command (POSIX quoting). */
 export function shellQuote(args: string[]): string {
-  return args.map((a) => (/^[A-Za-z0-9_./:=,@%+-]+$/.test(a) ? a : `'${a.replace(/'/g, `'\\''`)}'`)).join(' ');
+  return args
+    .map((a) => (/^[A-Za-z0-9_./:=,@%+-]+$/.test(a) ? a : `'${a.replace(/'/g, `'\\''`)}'`))
+    .join(' ');
 }
 
 export function dockerCommandPreview(input: RunArgsInput, dockerPath = 'docker'): string {
   const args = createArgs(input);
   // The config label is a long base64 blob; shorten it in previews.
-  const shown = args.map((a) => (a.startsWith('ai-sandbox.config=') ? 'ai-sandbox.config=<base64 config>' : a));
+  const shown = args.map((a) =>
+    a.startsWith('ai-sandbox.config=') ? 'ai-sandbox.config=<base64 config>' : a,
+  );
   return `${dockerPath} ${shellQuote(shown)}`;
 }

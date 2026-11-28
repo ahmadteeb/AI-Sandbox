@@ -1,5 +1,5 @@
 import * as esbuild from 'esbuild';
-import { cpSync, mkdirSync } from 'node:fs';
+import { cpSync, mkdirSync, rmSync } from 'node:fs';
 
 const watch = process.argv.includes('--watch');
 const production = process.argv.includes('--production');
@@ -34,6 +34,7 @@ function copyAssets() {
 }
 
 const configs = [extension, webview];
+if (production) rmSync('dist', { recursive: true, force: true });
 copyAssets();
 if (watch) {
   for (const c of configs) await (await esbuild.context(c)).watch();

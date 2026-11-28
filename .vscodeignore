@@ -1,8 +1,10 @@
 **
 !dist/**
-!media/**
-media/PUT-YOUR-ICONS-HERE.md
+!media/icon.png
+!media/activitybar.svg
+!media/walkthrough/**
 !package.json
 !README.md
 !CHANGELOG.md
 !LICENSE
+**/*.map

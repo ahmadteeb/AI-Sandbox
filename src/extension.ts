@@ -26,7 +26,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   });
   const tree = new SandboxTree(manager, state);
   const statusBar = new StatusBar(context);
-  const view = vscode.window.createTreeView('aiSandbox.sandboxes', { treeDataProvider: tree, showCollapseAll: true });
+  const view = vscode.window.createTreeView('aiSandbox.sandboxes', {
+    treeDataProvider: tree,
+    showCollapseAll: true,
+  });
   context.subscriptions.push(state, tree, statusBar, view, { dispose: () => manager.dispose() }, output());
   context.subscriptions.push(
     vscode.commands.registerCommand('aiSandbox.showOutput', () => output().show()),
@@ -37,7 +40,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   void state.refreshDocker().then((st) => {
     if (st.state !== 'ready') return;
     manager.watchEvents();
-    void resumePendingInstalls(context, manager, state.editor, currentSandboxName()).catch((e) => output().appendLine(String(e)));
+    void resumePendingInstalls(context, manager, state.editor, currentSandboxName()).catch((e) =>
+      output().appendLine(String(e)),
+    );
   });
   context.subscriptions.push(
     state.onDidChange(() => state.docker.state === 'ready' && manager.watchEvents()),

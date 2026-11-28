@@ -10,9 +10,18 @@ import { newConfig, SandboxManager } from '../../src/sandbox/manager';
 const cli = new DockerCli();
 const ready = (await detectDocker(cli)).state === 'ready';
 const project = mkdtempSync(path.join(os.tmpdir(), 'ai-sandbox-cs-'));
-const manager = new SandboxManager({ cli, host: hostInfo(), homeDir: os.homedir(), resolveClis: () => [], needsCodeServer: () => true });
+const manager = new SandboxManager({
+  cli,
+  host: hostInfo(),
+  homeDir: os.homedir(),
+  resolveClis: () => [],
+  needsCodeServer: () => true,
+});
 const store = new Map<string, string>();
-const secrets = { get: async (k: string) => store.get(k), store: async (k: string, v: string) => void store.set(k, v) } as never;
+const secrets = {
+  get: async (k: string) => store.get(k),
+  store: async (k: string, v: string) => void store.set(k, v),
+} as never;
 
 describe.skipIf(!ready)('code-server fallback (real docker)', () => {
   const config = newConfig({ name: `cs-${Date.now().toString(36)}`, folders: [project] });

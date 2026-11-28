@@ -363,12 +363,12 @@ Rules for every phase:
 - [x] Error-message pass: every thrown error mapped to a friendly message + action.
 
 ### Phase 8 — Docs, packaging, QA
-- [ ] `README.md` (Marketplace-ready: hero, features, screenshots placeholders under `media/screenshots/`, how
+- [x] `README.md` (Marketplace-ready: hero, features, screenshots placeholders under `media/screenshots/`, how
       isolation works, requirements per OS, FAQ, security model, known limitations). No SVG images in README.
-- [ ] `docs/ARCHITECTURE.md` (module diagram in Mermaid, data flow, label schema).
-- [ ] `npm run check` green, `npm run test:e2e` green or cleanly skipped, `npm run package` produces
+- [x] `docs/ARCHITECTURE.md` (module diagram in Mermaid, data flow, label schema).
+- [x] `npm run check` green, `npm run test:e2e` green or cleanly skipped, `npm run package` produces
       `ai-sandbox-<version>.vsix`, `npm run package:ovsx` succeeds (no publish).
-- [ ] Final self-review against every section of this PLAN; fix gaps; final commit `release: v0.1.0`.
+- [x] Final self-review against every section of this PLAN; fix gaps; final commit `release: v0.1.0`.
 
 ---
 

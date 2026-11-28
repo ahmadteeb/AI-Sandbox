@@ -33,7 +33,9 @@ export const CATALOG: CatalogEntry[] = catalogJson as CatalogEntry[];
 
 /** The id stored in SandboxConfig.aiTools for an entry. */
 export function refOf(e: CatalogEntry): AiToolRef {
-  return e.kind === 'extension' ? { id: e.extensionId!.toLowerCase(), kind: 'extension' } : { id: e.key, kind: 'cli' };
+  return e.kind === 'extension'
+    ? { id: e.extensionId!.toLowerCase(), kind: 'extension' }
+    : { id: e.key, kind: 'cli' };
 }
 
 export function availableIn(e: CatalogEntry, registry: RegistryKind): boolean {
@@ -50,7 +52,8 @@ export function filterCatalog(entries: CatalogEntry[], { query, category }: Filt
   const terms = parseQuery(query ?? '');
   return entries.filter((e) => {
     if (category && e.category !== category) return false;
-    const hay = `${e.name} ${e.extensionId ?? ''} ${e.key} ${e.description} ${e.publisher ?? ''}`.toLowerCase();
+    const hay =
+      `${e.name} ${e.extensionId ?? ''} ${e.key} ${e.description} ${e.publisher ?? ''}`.toLowerCase();
     return terms.every((t) => hay.includes(t));
   });
 }
@@ -66,7 +69,9 @@ export function parseQuery(q: string): string[] {
 }
 
 export function findEntry(ref: AiToolRef, entries = CATALOG): CatalogEntry | undefined {
-  return entries.find((e) => (ref.kind === 'cli' ? e.key === ref.id : e.extensionId?.toLowerCase() === ref.id.toLowerCase()));
+  return entries.find((e) =>
+    ref.kind === 'cli' ? e.key === ref.id : e.extensionId?.toLowerCase() === ref.id.toLowerCase(),
+  );
 }
 
 /** Toolchains required by the selected CLI tools. */
@@ -82,4 +87,6 @@ export function resolveClis(keys: string[]): CliInstall[] {
 }
 
 /** Extension ids of catalog AI extensions (used for the "AI not sandboxed" warning). */
-export const AI_EXTENSION_IDS = CATALOG.filter((e) => e.kind === 'extension').map((e) => e.extensionId!.toLowerCase());
+export const AI_EXTENSION_IDS = CATALOG.filter((e) => e.kind === 'extension').map((e) =>
+  e.extensionId!.toLowerCase(),
+);

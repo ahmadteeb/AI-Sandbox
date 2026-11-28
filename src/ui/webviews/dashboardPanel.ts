@@ -37,8 +37,10 @@ export class DashboardPanel {
     private readonly id: string,
     name: string,
   ) {
-    this.panel = new Panel(s.context, { viewType: 'aiSandbox.dashboard', title: `Sandbox: ${name}`, script: 'dashboard' }, (m) =>
-      this.onMessage(m).catch(friendlyError),
+    this.panel = new Panel(
+      s.context,
+      { viewType: 'aiSandbox.dashboard', title: `Sandbox: ${name}`, script: 'dashboard' },
+      (m) => this.onMessage(m).catch(friendlyError),
     );
     this.subs.push(
       { dispose: s.manager.onDidChange(() => void this.sendData()).dispose },

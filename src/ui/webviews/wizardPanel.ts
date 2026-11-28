@@ -9,7 +9,12 @@ import { configChanges } from '../../sandbox/diff';
 import { newConfig, suggestName, type BuildStep } from '../../sandbox/manager';
 import { validateFolder } from '../../sandbox/runArgs';
 import type { SandboxConfig } from '../../sandbox/types';
-import type { BuildSnapshot, HostToWizard, WizardInit as InitData, WizardToHost } from '../../webview/shared/protocol';
+import type {
+  BuildSnapshot,
+  HostToWizard,
+  WizardInit as InitData,
+  WizardToHost,
+} from '../../webview/shared/protocol';
 import type { Services } from '../commands';
 import { describeError, friendlyError } from '../errors';
 import { defaultNetwork, defaultResources, defaultUbuntu, openMode } from '../settings';
@@ -27,7 +32,11 @@ export class WizardPanel {
   private static current?: WizardPanel;
   private readonly panel: Panel<HostToWizard, WizardToHost>;
   private init!: InitData;
-  private build?: { snapshot: BuildSnapshot; cts: vscode.CancellationTokenSource; started: Map<string, number> };
+  private build?: {
+    snapshot: BuildSnapshot;
+    cts: vscode.CancellationTokenSource;
+    started: Map<string, number>;
+  };
   private logBuffer: string[] = [];
   private logTimer?: NodeJS.Timeout;
 
@@ -48,7 +57,11 @@ export class WizardPanel {
 
   private constructor(private readonly s: Services) {
     // retainContextWhenHidden is not used: the host buffers build progress and replays it when the webview reloads.
-    this.panel = new Panel(s.context, { viewType: 'aiSandbox.wizard', title: 'New AI Sandbox', script: 'wizard' }, (m) => this.onMessage(m).catch(friendlyError));
+    this.panel = new Panel(
+      s.context,
+      { viewType: 'aiSandbox.wizard', title: 'New AI Sandbox', script: 'wizard' },
+      (m) => this.onMessage(m).catch(friendlyError),
+    );
     this.panel.onDidDispose(() => {
       this.build?.cts.cancel();
       clearTimeout(this.logTimer);
@@ -60,14 +73,26 @@ export class WizardPanel {
     const { manager, state } = this.s;
     const docker = state.docker.state === 'ready' ? state.docker : await state.refreshDocker();
     const existing = (await manager.list().catch(() => [])).map((x) => x.config.name);
-    const ws = (vscode.workspace.workspaceFolders ?? []).filter((f) => f.uri.scheme === 'file').map((f) => f.uri.fsPath);
+    const ws = (vscode.workspace.workspaceFolders ?? [])
+      .filter((f) => f.uri.scheme === 'file')
+      .map((f) => f.uri.fsPath);
     let config: SandboxConfig;
     if (o.edit) config = structuredClone(o.edit);
     else if (o.duplicate) {
       const base = o.duplicate;
-      config = { ...newConfig(), ...structuredClone(base), id: newConfig().id, createdAt: new Date().toISOString(), name: suggestName(`${base.name}-copy`, existing) };
+      config = {
+        ...newConfig(),
+        ...structuredClone(base),
+        id: newConfig().id,
+        createdAt: new Date().toISOString(),
+        name: suggestName(`${base.name}-copy`, existing),
+      };
     } else {
-      config = newConfig({ ubuntu: defaultUbuntu(), network: defaultNetwork(), resources: defaultResources() });
+      config = newConfig({
+        ubuntu: defaultUbuntu(),
+        network: defaultNetwork(),
+        resources: defaultResources(),
+      });
       if (o.folder && !validateFolder(o.folder, os.homedir())) {
         config.folders = [o.folder];
         config.name = suggestName(o.folder, existing);
@@ -100,19 +125,28 @@ export class WizardPanel {
     const { manager, state } = this.s;
     switch (m.type) {
       case 'ready':
-        if (this.init) await this.panel.post({ type: 'init', init: { ...this.init, build: this.build?.snapshot } });
+        if (this.init)
+          await this.panel.post({ type: 'init', init: { ...this.init, build: this.build?.snapshot } });
         return;
       case 'checkDocker':
       case 'startDocker':
       case 'installDocker': {
-        if (m.type !== 'checkDocker') await vscode.commands.executeCommand(m.type === 'startDocker' ? 'aiSandbox.startDocker' : 'aiSandbox.installDocker');
+        if (m.type !== 'checkDocker')
+          await vscode.commands.executeCommand(
+            m.type === 'startDocker' ? 'aiSandbox.startDocker' : 'aiSandbox.installDocker',
+          );
         const docker = await state.refreshDocker();
         this.init.docker = docker;
         await this.panel.post({ type: 'docker', docker });
         return;
       }
       case 'pickFolders': {
-        const uris = await vscode.window.showOpenDialog({ canSelectFolders: true, canSelectFiles: false, canSelectMany: m.multi, openLabel: 'Use folder' });
+        const uris = await vscode.window.showOpenDialog({
+          canSelectFolders: true,
+          canSelectFiles: false,
+          canSelectMany: m.multi,
+          openLabel: 'Use folder',
+        });
         if (uris?.length) await this.postFolders(uris.map((u) => u.fsPath));
         return;
       }
@@ -172,7 +206,11 @@ export class WizardPanel {
     await this.panel.post({ type: 'folders', folders, errors });
   }
 
-  private row(row: BuildStep | 'editor', status: 'running' | 'done' | 'error' | 'skipped', detail?: string): void {
+  private row(
+    row: BuildStep | 'editor',
+    status: 'running' | 'done' | 'error' | 'skipped',
+    detail?: string,
+  ): void {
     const b = this.build!;
     if (status === 'running') b.started.set(row, Date.now());
     const ms = status === 'running' ? undefined : Date.now() - (b.started.get(row) ?? Date.now());
@@ -197,12 +235,18 @@ export class WizardPanel {
     const cts = new vscode.CancellationTokenSource();
     this.build = { snapshot: { rows: {}, log: [] }, cts, started: new Map() };
     const { manager } = this.s;
-    const progress = { onStep: (step: BuildStep, st: 'running' | 'done' | 'error' | 'skipped', d?: string) => this.row(step, st, d), onLog: (l: string) => this.log(l) };
+    const progress = {
+      onStep: (step: BuildStep, st: 'running' | 'done' | 'error' | 'skipped', d?: string) =>
+        this.row(step, st, d),
+      onLog: (l: string) => this.log(l),
+    };
     let result: NonNullable<BuildSnapshot['result']>;
     try {
       const original = this.init.original;
       if (!original) manager.discardPending(config.id);
-      const sb = original ? await manager.rebuild(original.id, config, progress, cts.token) : await manager.create(config, progress, cts.token);
+      const sb = original
+        ? await manager.rebuild(original.id, config, progress, cts.token)
+        : await manager.create(config, progress, cts.token);
       this.row('editor', 'running');
       try {
         const detail = await prepareEditor(this.s, sb, (l) => this.log(l), cts.token);

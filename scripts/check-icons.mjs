@@ -8,5 +8,6 @@ const checks = [
 ];
 for (const [file, make] of checks) {
   if (!existsSync(file)) console.warn(`warning: ${file} is missing — run "node scripts/gen-icons.mjs"`);
-  else if (readFileSync(file).equals(make())) console.warn(`warning: ${file} is a placeholder — replace it with your own icon`);
+  else if (readFileSync(file).equals(make()))
+    console.warn(`warning: ${file} is a placeholder — replace it with your own icon`);
 }

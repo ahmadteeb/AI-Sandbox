@@ -52,12 +52,18 @@ export function newConfig(partial: Partial<SandboxConfig> = {}): SandboxConfig {
 }
 
 /** All validation errors for a config, keyed by field. */
-export function validateConfig(c: SandboxConfig, existingNames: string[], homeDir: string, platform = process.platform) {
+export function validateConfig(
+  c: SandboxConfig,
+  existingNames: string[],
+  homeDir: string,
+  platform = process.platform,
+) {
   const errors: Record<string, string> = {};
   const nameErr = validateName(c.name, existingNames);
   if (nameErr) errors.name = nameErr;
   if (!c.folders.length) errors.folders = 'Choose at least one folder.';
-  if (c.mode === 'per-project' && c.folders.length > 1) errors.folders = 'Per-project sandboxes have exactly one folder.';
+  if (c.mode === 'per-project' && c.folders.length > 1)
+    errors.folders = 'Per-project sandboxes have exactly one folder.';
   for (const f of c.folders) {
     const e = validateFolder(f, homeDir, platform);
     if (e) errors.folders = `${f}: ${e}`;
@@ -174,7 +180,14 @@ export class SandboxManager {
   }
 
   async list(): Promise<Sandbox[]> {
-    const { stdout } = await this.deps.cli.run(['ps', '-a', '-q', '--no-trunc', '--filter', `label=${LABEL.marker}=1`]);
+    const { stdout } = await this.deps.cli.run([
+      'ps',
+      '-a',
+      '-q',
+      '--no-trunc',
+      '--filter',
+      `label=${LABEL.marker}=1`,
+    ]);
     const ids = stdout.split('\n').filter(Boolean);
     const found: Sandbox[] = [];
     if (ids.length) {
@@ -215,7 +228,9 @@ export class SandboxManager {
       await this.buildImage(config, progress, token);
       await this.step('volume', progress, () => this.ensureVolume(config));
       await this.step('container', progress, () => this.createContainer(config));
-      await this.step('start', progress, () => this.deps.cli.run(['start', containerName(config.name)], { token }));
+      await this.step('start', progress, () =>
+        this.deps.cli.run(['start', containerName(config.name)], { token }),
+      );
       this.pending.delete(config.id);
       this.fire();
       return (await this.get(config.id)) ?? { ...sb, state: 'running' };
@@ -244,14 +259,20 @@ export class SandboxManager {
     }
   }
 
-  async buildImage(config: SandboxConfig, progress: BuildProgress = {}, token?: CancelToken): Promise<string> {
+  async buildImage(
+    config: SandboxConfig,
+    progress: BuildProgress = {},
+    token?: CancelToken,
+  ): Promise<string> {
     const tag = this.image(config);
     const log = (l: string) => progress.onLog?.(stripAnsi(l));
     await this.step('pull', progress, () =>
       this.deps.cli.stream(['pull', `ubuntu:${config.ubuntu}`], log, token).catch(async (e) => {
         // Offline but already cached locally is fine.
         if (e instanceof Cancelled) throw e;
-        const r = await this.deps.cli.run(['image', 'inspect', `ubuntu:${config.ubuntu}`], { allowFailure: true });
+        const r = await this.deps.cli.run(['image', 'inspect', `ubuntu:${config.ubuntu}`], {
+          allowFailure: true,
+        });
         if (r.code !== 0) throw e;
         log('Pull failed; using the locally cached base image.');
         return 0;
@@ -285,9 +306,10 @@ export class SandboxManager {
   private buildx?: Promise<boolean>;
   /** BuildKit needs the buildx plugin; without it fall back to the legacy builder. */
   private hasBuildx(): Promise<boolean> {
-    return (this.buildx ??= this.deps.cli
-      .run(['buildx', 'version'], { allowFailure: true })
-      .then((r) => r.code === 0, () => false));
+    return (this.buildx ??= this.deps.cli.run(['buildx', 'version'], { allowFailure: true }).then(
+      (r) => r.code === 0,
+      () => false,
+    ));
   }
 
   private async ensureVolume(c: SandboxConfig): Promise<void> {
@@ -328,7 +350,12 @@ export class SandboxManager {
   }
 
   /** Rebuild image and container from (optionally updated) config; the home volume is kept. */
-  async rebuild(id: string, newConfig?: SandboxConfig, progress: BuildProgress = {}, token?: CancelToken): Promise<Sandbox> {
+  async rebuild(
+    id: string,
+    newConfig?: SandboxConfig,
+    progress: BuildProgress = {},
+    token?: CancelToken,
+  ): Promise<Sandbox> {
     const current = await this.get(id);
     if (!current) throw new Error(`Sandbox "${id}" not found.`);
     const config = { ...(newConfig ?? current.config), id: current.config.id, name: current.config.name };
@@ -348,24 +375,41 @@ export class SandboxManager {
     if (!sb) return;
     this.pending.delete(sb.config.id);
     await this.deps.cli.run(['rm', '-f', sb.containerName], { allowFailure: true });
-    if (opts.volume) await this.deps.cli.run(['volume', 'rm', homeVolume(sb.config.name)], { allowFailure: true });
+    if (opts.volume)
+      await this.deps.cli.run(['volume', 'rm', homeVolume(sb.config.name)], { allowFailure: true });
     this.fire();
   }
 
-  async logs(id: string, onLine: (l: string) => void, opts: { follow?: boolean; tail?: number } = {}, token?: CancelToken) {
-    const args = ['logs', '--tail', String(opts.tail ?? 500), ...(opts.follow ? ['-f'] : []), await this.nameOf(id)];
-    return this.deps.cli.stream(args, (l) => onLine(stripAnsi(l)), token).catch((e) => {
-      if (!(e instanceof Cancelled)) throw e;
-      return 0;
-    });
+  async logs(
+    id: string,
+    onLine: (l: string) => void,
+    opts: { follow?: boolean; tail?: number } = {},
+    token?: CancelToken,
+  ) {
+    const args = [
+      'logs',
+      '--tail',
+      String(opts.tail ?? 500),
+      ...(opts.follow ? ['-f'] : []),
+      await this.nameOf(id),
+    ];
+    return this.deps.cli
+      .stream(args, (l) => onLine(stripAnsi(l)), token)
+      .catch((e) => {
+        if (!(e instanceof Cancelled)) throw e;
+        return 0;
+      });
   }
 
-  async stats(id: string): Promise<{ cpuPercent: number; memUsage: string; memPercent: number; pids: number } | undefined> {
-    const [s] = await this.deps.cli.json<{ CPUPerc: string; MemUsage: string; MemPerc: string; PIDs: string }>([
-      'stats',
-      '--no-stream',
-      await this.nameOf(id),
-    ]);
+  async stats(
+    id: string,
+  ): Promise<{ cpuPercent: number; memUsage: string; memPercent: number; pids: number } | undefined> {
+    const [s] = await this.deps.cli.json<{
+      CPUPerc: string;
+      MemUsage: string;
+      MemPerc: string;
+      PIDs: string;
+    }>(['stats', '--no-stream', await this.nameOf(id)]);
     if (!s) return undefined;
     return {
       cpuPercent: parseFloat(s.CPUPerc) || 0,
@@ -376,10 +420,29 @@ export class SandboxManager {
   }
 
   /** Run a command inside the sandbox as dev. */
-  exec(id: string, cmd: string[], opts: { user?: string; token?: CancelToken; input?: string; detach?: boolean; env?: Record<string, string>; allowFailure?: boolean } = {}) {
-    const flags = [...(opts.input !== undefined ? ['-i'] : []), ...(opts.detach ? ['-d'] : []), ...Object.entries(opts.env ?? {}).flatMap(([k, v]) => ['-e', `${k}=${v}`])];
+  exec(
+    id: string,
+    cmd: string[],
+    opts: {
+      user?: string;
+      token?: CancelToken;
+      input?: string;
+      detach?: boolean;
+      env?: Record<string, string>;
+      allowFailure?: boolean;
+    } = {},
+  ) {
+    const flags = [
+      ...(opts.input !== undefined ? ['-i'] : []),
+      ...(opts.detach ? ['-d'] : []),
+      ...Object.entries(opts.env ?? {}).flatMap(([k, v]) => ['-e', `${k}=${v}`]),
+    ];
     return this.nameOf(id).then((n) =>
-      this.deps.cli.run(['exec', ...flags, '-u', opts.user ?? 'dev', n, ...cmd], { token: opts.token, input: opts.input, allowFailure: opts.allowFailure }),
+      this.deps.cli.run(['exec', ...flags, '-u', opts.user ?? 'dev', n, ...cmd], {
+        token: opts.token,
+        input: opts.input,
+        allowFailure: opts.allowFailure,
+      }),
     );
   }
 
@@ -399,7 +462,15 @@ export class SandboxManager {
     const loop = () =>
       this.deps.cli
         .stream(
-          ['events', '--filter', `label=${LABEL.marker}=1`, '--filter', 'type=container', '--format', '{{json .}}'],
+          [
+            'events',
+            '--filter',
+            `label=${LABEL.marker}=1`,
+            '--filter',
+            'type=container',
+            '--format',
+            '{{json .}}',
+          ],
           () => {
             clearTimeout(this.debounce);
             this.debounce = setTimeout(() => this.fire(), 300);
@@ -431,6 +502,7 @@ export class SandboxManager {
 export function parsePorts(p: InspectJson['NetworkSettings']['Ports']): PortBinding[] {
   const out: PortBinding[] = [];
   for (const [k, binds] of Object.entries(p ?? {}))
-    for (const b of binds ?? []) if (b.HostIp === '127.0.0.1') out.push({ container: parseInt(k, 10), host: parseInt(b.HostPort, 10) });
+    for (const b of binds ?? [])
+      if (b.HostIp === '127.0.0.1') out.push({ container: parseInt(k, 10), host: parseInt(b.HostPort, 10) });
   return out;
 }

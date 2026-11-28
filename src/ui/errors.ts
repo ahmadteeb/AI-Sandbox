@@ -14,7 +14,11 @@ export function describeError(e: unknown): FriendlyError | undefined {
       message: 'Docker is not installed (or "aiSandbox.dockerPath" is wrong).',
       actions: [
         { title: 'Install Docker', command: 'aiSandbox.installDocker' },
-        { title: 'Set Docker path', command: 'workbench.action.openSettings', args: ['aiSandbox.dockerPath'] },
+        {
+          title: 'Set Docker path',
+          command: 'workbench.action.openSettings',
+          args: ['aiSandbox.dockerPath'],
+        },
       ],
     };
   if (e instanceof DaemonDown)
@@ -39,13 +43,29 @@ export function describeError(e: unknown): FriendlyError | undefined {
     if (s.includes('no space left'))
       return { message: 'Docker ran out of disk space. Free space with "docker system prune".', actions: [] };
     if (s.includes('port is already allocated') || s.includes('address already in use'))
-      return { message: 'A forwarded port is already in use on your machine. Change the ports and rebuild.', actions: [{ title: 'Edit sandbox', command: 'aiSandbox.edit' }] };
-    if (/temporary failure resolving|could not resolve|network is unreachable|tls handshake timeout|dial tcp/.test(s))
-      return { message: `Network problem while talking to Docker or a package server: ${msg}`, actions: [{ title: 'Retry', command: 'aiSandbox.refresh' }] };
+      return {
+        message: 'A forwarded port is already in use on your machine. Change the ports and rebuild.',
+        actions: [{ title: 'Edit sandbox', command: 'aiSandbox.edit' }],
+      };
+    if (
+      /temporary failure resolving|could not resolve|network is unreachable|tls handshake timeout|dial tcp/.test(
+        s,
+      )
+    )
+      return {
+        message: `Network problem while talking to Docker or a package server: ${msg}`,
+        actions: [{ title: 'Retry', command: 'aiSandbox.refresh' }],
+      };
     if (s.includes('is already in use by container'))
-      return { message: 'A container with this sandbox name already exists. Delete it or pick another name.', actions: [{ title: 'Refresh', command: 'aiSandbox.refresh' }] };
+      return {
+        message: 'A container with this sandbox name already exists. Delete it or pick another name.',
+        actions: [{ title: 'Refresh', command: 'aiSandbox.refresh' }],
+      };
     if (s.includes('no such container'))
-      return { message: 'The sandbox container no longer exists (it was removed outside AI Sandbox).', actions: [{ title: 'Refresh', command: 'aiSandbox.refresh' }] };
+      return {
+        message: 'The sandbox container no longer exists (it was removed outside AI Sandbox).',
+        actions: [{ title: 'Refresh', command: 'aiSandbox.refresh' }],
+      };
   }
   return { message: msg, actions: [{ title: 'Show logs', command: 'aiSandbox.showOutput' }] };
 }
@@ -55,7 +75,10 @@ export async function friendlyError(e: unknown): Promise<void> {
   if (!f) return;
   output().appendLine(`[error] ${e instanceof Error ? (e.stack ?? e.message) : String(e)}`);
   if (e instanceof CommandFailed && e.stderr) output().appendLine(e.stderr);
-  const pick = await vscode.window.showErrorMessage(`AI Sandbox: ${f.message}`, ...f.actions.map((a) => a.title));
+  const pick = await vscode.window.showErrorMessage(
+    `AI Sandbox: ${f.message}`,
+    ...f.actions.map((a) => a.title),
+  );
   const a = f.actions.find((x) => x.title === pick);
   if (a) await vscode.commands.executeCommand(a.command, ...(a.args ?? []));
 }

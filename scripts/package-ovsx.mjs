@@ -15,4 +15,6 @@ if (problems.length) {
 mkdirSync('out', { recursive: true });
 const packagePath = `out/${pkg.name}-${pkg.version}-openvsx.vsix`;
 await createVSIX({ packagePath, dependencies: false });
-console.log(`Open VSX package ready: ${packagePath} (publish manually with: npx ovsx publish ${packagePath})`);
+console.log(
+  `Open VSX package ready: ${packagePath} (publish manually with: npx ovsx publish ${packagePath})`,
+);

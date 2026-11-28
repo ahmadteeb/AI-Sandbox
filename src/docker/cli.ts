@@ -52,8 +52,15 @@ export function mapError(args: string[], stderr: string, code: number): DockerEr
     s.includes('the system cannot find the file specified')
   )
     return new DaemonDown('The Docker daemon is not running.', stderr, code);
-  const lines = stderr.trim().split('\n').map((l) => l.trim()).filter(Boolean);
-  const first = [...lines].reverse().find((l) => /error|denied|failed|not found|no such/i.test(l)) ?? lines.pop() ?? `exit code ${code}`;
+  const lines = stderr
+    .trim()
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const first =
+    [...lines].reverse().find((l) => /error|denied|failed|not found|no such/i.test(l)) ??
+    lines.pop() ??
+    `exit code ${code}`;
   return new CommandFailed(`docker ${args[0] ?? ''} failed: ${first}`, stderr, code);
 }
 

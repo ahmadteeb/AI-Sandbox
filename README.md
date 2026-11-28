@@ -1,0 +1,131 @@
+# AI Sandbox
+
+**Run AI coding agents inside an isolated Docker sandbox, not on your machine.**
+
+AI Sandbox creates a locked-down Ubuntu container for each project, mounts **only** that project folder, and
+connects your editor *into* the container. AI extensions and CLI agents (Claude Code, Codex, Copilot, Gemini,
+Cline, Aider, …) then run inside the sandbox. If an agent runs `rm -rf ~` or reads `~/.ssh`, it hits an empty
+container, not your system.
+
+Works in **VS Code** and its forks (**Cursor, Windsurf, VSCodium, Antigravity**, …) on **Linux, macOS and Windows**.
+
+![Setup wizard](media/screenshots/wizard-welcome.png)
+
+---
+
+## Features
+
+- **Setup wizard**: pick a folder, Ubuntu version, toolchains and AI tools, check the generated Dockerfile and
+  the exact `docker create` command, then build with live progress and logs.
+- **Curated AI tools catalog** (~20 extensions and CLI agents) plus **live search** of the Visual Studio
+  Marketplace (VS Code) or Open VSX (forks). Nothing is preselected. Tools your editor can't install are marked.
+- **Open in Editor**: attaches a new window to the container through a Dev Containers–compatible extension, so
+  extensions install and run inside the sandbox. Without one, it falls back to **code-server** inside the
+  container (bound to `127.0.0.1`, random password).
+- **Sandboxes view** in the activity bar: start, stop, restart, rebuild, duplicate, edit, show logs, delete.
+- **Sandbox Dashboard**: live CPU, memory and process usage, container logs, installed AI tools, and settings
+  with a "rebuild required" flow.
+- **Integrated terminal** (`docker exec`) as the non-root `dev` user, plus an "AI Sandbox" terminal profile.
+- **Status bar**: shows `Sandbox: <name>` inside a sandbox, and warns **AI not sandboxed** when AI extensions
+  are active on your host.
+- **Separate AI logins**: each sandbox has its own home volume, so sign-ins never touch your host and survive
+  rebuilds.
+
+![Review step: generated Dockerfile and docker command](media/screenshots/wizard-review.png)
+
+## How isolation works
+
+| | |
+|---|---|
+| **Filesystem** | Only the folder(s) you choose are bind-mounted, at `/workspaces/<folder>`. Your home folder, `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config`, `~/.gitconfig` and the Docker socket are **never** mounted. |
+| **User** | Everything runs as the non-root user `dev` (your UID/GID on Linux, so file ownership stays correct). There is no `sudo`. |
+| **Privileges** | `--cap-drop=ALL`, `--security-opt=no-new-privileges`, never `--privileged`, no host PID/IPC/network namespaces, no devices. |
+| **Resources** | CPU, memory and process (PIDs) limits on every sandbox (defaults: 2 CPUs, 4 GB, 512). |
+| **Network** | *Full* (default) or *None* (`--network none`). Forwarded ports bind to `127.0.0.1` only. |
+| **Logins** | A named volume `ai-sandbox-<name>-home` is mounted at `/home/dev`. Tokens and history stay there. |
+| **Image** | Generated from a deterministic Dockerfile (Ubuntu + the toolchains you picked) and built locally. No build context is sent, so no host files reach the daemon. |
+
+Docker is the source of truth: every container, volume and image carries `ai-sandbox*` labels, and the sandbox
+configuration is stored in a container label.
+
+![Dashboard](media/screenshots/dashboard.png)
+
+## Requirements
+
+| OS | Docker | Notes |
+|---|---|---|
+| **Linux** | Docker Engine 20.10+ | Your user must be in the `docker` group (`sudo usermod -aG docker $USER`, then log in again). Sandboxes use your UID/GID. |
+| **macOS** | Docker Desktop, Colima or OrbStack | The `docker` CLI must be on your `PATH` (or set `aiSandbox.dockerPath`). |
+| **Windows** | Docker Desktop | Uses Docker Desktop directly. No WSL-specific setup is needed. |
+
+To open sandboxes in a full editor window, install a Dev Containers–compatible extension (for example
+*Dev Containers* in VS Code; Cursor ships its own). Without one, AI Sandbox uses code-server automatically.
+
+## Getting started
+
+1. Install and start Docker.
+2. Open the **AI Sandbox** view in the activity bar and click **Create your first Sandbox** (or run
+   **AI Sandbox: New Sandbox**).
+3. Pick your project folder and tools, review, and click **Create Sandbox**.
+4. Click **Open in Editor**, then sign in to your AI tool **inside** the sandbox.
+
+The **Get started with AI Sandbox** walkthrough (Help → Welcome) covers the same steps.
+
+![Build progress with live log](media/screenshots/wizard-build.png)
+
+## Settings
+
+| Setting | Default | Description |
+|---|---|---|
+| `aiSandbox.defaultUbuntu` | `24.04` | Ubuntu version preselected in the wizard (`24.04` or `22.04`). |
+| `aiSandbox.defaultResources` | `{ "cpus": 2, "memoryGb": 4, "pids": 512 }` | Default limits for new sandboxes. |
+| `aiSandbox.defaultNetwork` | `full` | `full` or `none`. |
+| `aiSandbox.dockerPath` | `docker` | Path to the docker CLI. |
+| `aiSandbox.openMode` | `auto` | `auto`, `devcontainers` or `code-server`. |
+| `aiSandbox.showUnsandboxedWarning` | `true` | Status bar warning when AI extensions run on the host. |
+| `aiSandbox.codeServer.openIn` | `external` | Open code-server in the `external` browser or the `simpleBrowser`. |
+
+## FAQ
+
+**Does it protect my project folder?**
+No. The AI can read and change the project folder you mount, because that's its job. Use git (or a copy) for the
+project. AI Sandbox protects **everything else** on your machine.
+
+**Where are my AI logins stored?**
+In the sandbox's home volume (`ai-sandbox-<name>-home`). They survive rebuilds and are deleted only when you
+choose **Delete + home volume**.
+
+**Can I install more tools later?**
+Yes. Inside the sandbox, `npm i -g`, `pipx install` and `cargo install` work without root. For system packages,
+edit the sandbox (**Edit…**), add them under *Extra apt packages*, and rebuild.
+
+**Why is an extension marked "Not on Open VSX"?**
+Forks of VS Code install extensions from Open VSX, and some publishers (such as GitHub Copilot) only publish to
+the Microsoft Marketplace.
+
+**Does it work with Podman?**
+Not officially. If `podman` is docker-CLI compatible on your system, set `aiSandbox.dockerPath` to it.
+
+## Security model
+
+AI Sandbox assumes the AI agent may be careless or compromised and keeps it away from your host. It does **not**
+protect against container escapes through kernel or Docker vulnerabilities, against what the agent does with the
+network in *Full* mode (it can reach the internet and send your project files anywhere), or against anything you
+copy into the sandbox yourself. Keep Docker up to date, and use **Network: None** for sensitive work that doesn't
+need cloud APIs.
+
+The security defaults above are always on and cannot be turned off in this version.
+
+## Known limitations
+
+- No allowlist/egress proxy yet: network is either *Full* or *None*.
+- With *Network: None*, code-server mode can't be used (no published port). Use the sandbox terminal.
+- Dev Containers integration depends on the provider extension. Forks that use a different attach command than
+  `remote-containers.attachToRunningContainer` may need code-server mode.
+- Changing a sandbox's configuration rebuilds the image and recreates the container (the home volume is kept).
+  There is no `sudo` inside the sandbox, so system packages must be added under *Extra apt packages*.
+- The first build downloads Ubuntu packages and toolchains and can take several minutes.
+
+## License
+
+[MIT](LICENSE) © Ahmad El-Khatib

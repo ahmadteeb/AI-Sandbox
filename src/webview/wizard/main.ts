@@ -13,7 +13,16 @@ import { onPreview, reviewStep } from './steps/review';
 import { resourcesStep } from './steps/resources';
 import { onDocker, welcomeStep } from './steps/welcome';
 
-const STEPS: StepModule[] = [welcomeStep, projectStep, environmentStep, aiToolsStep, resourcesStep, reviewStep, buildStep, doneStep];
+const STEPS: StepModule[] = [
+  welcomeStep,
+  projectStep,
+  environmentStep,
+  aiToolsStep,
+  resourcesStep,
+  reviewStep,
+  buildStep,
+  doneStep,
+];
 const BUILD = STEPS.indexOf(buildStep);
 
 const vs = bridge<HostToWizard, WizardToHost, WizardState>();
@@ -63,7 +72,10 @@ function render(focus: boolean): void {
   if (!s) return;
   vs.setState(s);
   const step = STEPS[s.step];
-  clear(nav, stepper(STEPS, s.step, canGoTo, (i) => ctx.goTo(i)));
+  clear(
+    nav,
+    stepper(STEPS, s.step, canGoTo, (i) => ctx.goTo(i)),
+  );
   clear(content, step.render(ctx));
   step.onEnter?.(ctx);
   renderFooter();
@@ -77,7 +89,10 @@ function renderFooter(): void {
   if (!s) return;
   const i = s.step;
   const step = STEPS[i];
-  clear(nav, stepper(STEPS, i, canGoTo, (j) => ctx.goTo(j)));
+  clear(
+    nav,
+    stepper(STEPS, i, canGoTo, (j) => ctx.goTo(j)),
+  );
   if (i >= BUILD) {
     footer.hidden = true;
     return;
@@ -87,7 +102,10 @@ function renderFooter(): void {
   const selected = s.config.aiTools.length;
   const isReview = step.id === 'review';
   const primaryLabel = isReview ? (ctx.isEdit ? 'Rebuild Sandbox' : 'Create Sandbox') : 'Next';
-  const primary = button(primaryLabel, () => (isReview ? startBuild() : ctx.next()), { disabled: !!err, icon: isReview ? 'rocket' : undefined });
+  const primary = button(primaryLabel, () => (isReview ? startBuild() : ctx.next()), {
+    disabled: !!err,
+    icon: isReview ? 'rocket' : undefined,
+  });
   if (err) primary.setAttribute('title', err);
   clear(
     footer,
@@ -96,7 +114,11 @@ function renderFooter(): void {
       { class: 'footer-inner' },
       i > 0 ? button('Back', () => ctx.goTo(i - 1), { secondary: true }) : null,
       h('span', { class: 'spacer' }),
-      h('span', { class: 'hint', 'aria-live': 'polite' }, err ? err : selected ? `${selected} AI tool${selected > 1 ? 's' : ''} selected` : ''),
+      h(
+        'span',
+        { class: 'hint', 'aria-live': 'polite' },
+        err ? err : selected ? `${selected} AI tool${selected > 1 ? 's' : ''} selected` : '',
+      ),
       primary,
     ),
   );
@@ -111,7 +133,16 @@ function startBuild(): void {
 vs.on('init', ({ init }) => {
   // Keep progress from a previous session of this panel unless the host starts a different sandbox flow.
   if (!s || s.init.config.id !== init.config.id) {
-    s = { step: 0, maxStep: 0, config: init.config, folderErrors: {}, nameTouched: !!init.original, toolQuery: '', notes: [], init };
+    s = {
+      step: 0,
+      maxStep: 0,
+      config: init.config,
+      folderErrors: {},
+      nameTouched: !!init.original,
+      toolQuery: '',
+      notes: [],
+      init,
+    };
   } else s.init = { ...init, config: s.init.config };
   if (init.build) {
     s.build = init.build;
@@ -138,8 +169,7 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();
     if (STEPS[s.step].id === 'review') {
       if (!STEPS[s.step].invalid?.(ctx)) startBuild();
-    }
-    else ctx.next();
+    } else ctx.next();
   }
 });
 

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { CommandFailed, DaemonDown, DockerCli, DockerNotFound, Cancelled, stripAnsi } from '../../src/docker/cli';
+import {
+  CommandFailed,
+  DaemonDown,
+  DockerCli,
+  DockerNotFound,
+  Cancelled,
+  stripAnsi,
+} from '../../src/docker/cli';
 import { detectDocker } from '../../src/docker/detect';
 import { fakeSpawn, token } from './fakeSpawn';
 
@@ -19,7 +26,8 @@ describe('DockerCli', () => {
 
   it('maps daemon errors', async () => {
     const { fn } = fakeSpawn(() => ({
-      stderr: 'Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?',
+      stderr:
+        'Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?',
       code: 1,
     }));
     await expect(new DockerCli(undefined, fn).run(['ps'])).rejects.toBeInstanceOf(DaemonDown);
@@ -68,7 +76,10 @@ describe('detectDocker', () => {
       stderr: 'Cannot connect to the Docker daemon',
       code: 1,
     }));
-    expect(await detectDocker(new DockerCli(undefined, fn))).toMatchObject({ state: 'daemon-down', clientVersion: '27.0.1' });
+    expect(await detectDocker(new DockerCli(undefined, fn))).toMatchObject({
+      state: 'daemon-down',
+      clientVersion: '27.0.1',
+    });
   });
 
   it('reports permission-denied with linux hint', async () => {
@@ -85,7 +96,10 @@ describe('detectDocker', () => {
   it('reports ready with host resources', async () => {
     const { fn } = fakeSpawn((args) =>
       args[0] === 'version'
-        ? { stdout: '{"Client":{"Version":"27.0.1"},"Server":{"Version":"27.0.1","Os":"linux","Arch":"amd64"}}\n' }
+        ? {
+            stdout:
+              '{"Client":{"Version":"27.0.1"},"Server":{"Version":"27.0.1","Os":"linux","Arch":"amd64"}}\n',
+          }
         : { stdout: '{"NCPU":8,"MemTotal":17179869184,"OperatingSystem":"Docker Desktop"}\n' },
     );
     expect(await detectDocker(new DockerCli(undefined, fn))).toMatchObject({

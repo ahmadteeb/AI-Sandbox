@@ -23,7 +23,11 @@ export function activeHostAiExtensions(): vscode.Extension<unknown>[] {
 }
 
 export class StatusBar implements vscode.Disposable {
-  private readonly item = vscode.window.createStatusBarItem('aiSandbox.status', vscode.StatusBarAlignment.Left, 100);
+  private readonly item = vscode.window.createStatusBarItem(
+    'aiSandbox.status',
+    vscode.StatusBarAlignment.Left,
+    100,
+  );
   private readonly subs: vscode.Disposable[] = [];
   private timer?: NodeJS.Timeout;
 
@@ -44,9 +48,15 @@ export class StatusBar implements vscode.Disposable {
     void vscode.commands.executeCommand('setContext', 'aiSandbox.insideSandbox', !!inside);
     if (inside) {
       this.item.text = `$(shield) Sandbox: ${inside}`;
-      this.item.tooltip = new vscode.MarkdownString(`This window runs inside the AI Sandbox **${inside}**.\n\nClick to open its dashboard.`);
+      this.item.tooltip = new vscode.MarkdownString(
+        `This window runs inside the AI Sandbox **${inside}**.\n\nClick to open its dashboard.`,
+      );
       this.item.backgroundColor = undefined;
-      this.item.command = { command: 'aiSandbox.openDashboard', title: 'Open Dashboard', arguments: [inside] };
+      this.item.command = {
+        command: 'aiSandbox.openDashboard',
+        title: 'Open Dashboard',
+        arguments: [inside],
+      };
       this.item.accessibilityInformation = { label: `Inside AI Sandbox ${inside}` };
       this.item.show();
       return;

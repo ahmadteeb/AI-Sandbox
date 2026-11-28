@@ -4,7 +4,8 @@ import type { DockerStatus } from '../../docker/detect';
 import type { BuildStep } from '../../sandbox/manager';
 import type { PortBinding, SandboxConfig, SandboxState } from '../../sandbox/types';
 
-export type WizardStepId = 'welcome' | 'project' | 'environment' | 'tools' | 'resources' | 'review' | 'build' | 'done';
+export type WizardStepId =
+  'welcome' | 'project' | 'environment' | 'tools' | 'resources' | 'review' | 'build' | 'done';
 export type BuildRowId = BuildStep | 'editor';
 export type RowStatus = 'pending' | 'running' | 'done' | 'error' | 'skipped';
 
@@ -92,7 +93,11 @@ export type HostToDashboard =
 
 export type DashboardToHost =
   | { type: 'ready' }
-  | { type: 'action'; action: 'open' | 'terminal' | 'start' | 'stop' | 'restart' | 'rebuild' | 'edit' | 'delete' | 'copyCommand' }
+  | {
+      type: 'action';
+      action:
+        'open' | 'terminal' | 'start' | 'stop' | 'restart' | 'rebuild' | 'edit' | 'delete' | 'copyCommand';
+    }
   | { type: 'tab'; tab: 'overview' | 'resources' | 'tools' | 'logs' | 'settings' }
   | { type: 'followLogs'; follow: boolean }
   | { type: 'saveSettings'; config: SandboxConfig }

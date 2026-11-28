@@ -22,7 +22,14 @@ export function slugify(s: string): string {
 
 /** Suggest a unique name based on the folder name. */
 export function suggestName(folder: string, existing: string[]): string {
-  const base = slugify(folder.replace(/[\\/]+$/, '').split(/[\\/]/).pop() ?? 'sandbox').slice(0, 36).replace(/-+$/, '');
+  const base = slugify(
+    folder
+      .replace(/[\\/]+$/, '')
+      .split(/[\\/]/)
+      .pop() ?? 'sandbox',
+  )
+    .slice(0, 36)
+    .replace(/-+$/, '');
   let name = base;
   for (let i = 2; existing.includes(name); i++) name = `${base}-${i}`;
   return name;
@@ -52,7 +59,12 @@ export function workspaceTargets(folders: string[]): string[] {
 }
 
 function basenameAny(p: string): string {
-  return p.replace(/[\\/]+$/, '').split(/[\\/]/).pop() ?? '';
+  return (
+    p
+      .replace(/[\\/]+$/, '')
+      .split(/[\\/]/)
+      .pop() ?? ''
+  );
 }
 
 function sanitizeSegment(s: string): string {

@@ -9,7 +9,17 @@ export function terminalOptions(s: Sandbox): vscode.TerminalOptions {
   return {
     name: `🛡 ${s.config.name}`,
     shellPath: dockerPath(),
-    shellArgs: ['exec', '-it', '-u', 'dev', '-w', workspaceTargets(s.config.folders)[0] ?? '/workspaces', s.containerName, 'bash', '-l'],
+    shellArgs: [
+      'exec',
+      '-it',
+      '-u',
+      'dev',
+      '-w',
+      workspaceTargets(s.config.folders)[0] ?? '/workspaces',
+      s.containerName,
+      'bash',
+      '-l',
+    ],
     iconPath: new vscode.ThemeIcon('shield'),
     color: new vscode.ThemeColor('terminal.ansiGreen'),
   };
@@ -30,7 +40,10 @@ export async function openTerminal(manager: SandboxManager, s: Sandbox): Promise
   return t;
 }
 
-export function registerTerminalProfile(manager: SandboxManager, pick: () => Promise<Sandbox | undefined>): vscode.Disposable {
+export function registerTerminalProfile(
+  manager: SandboxManager,
+  pick: () => Promise<Sandbox | undefined>,
+): vscode.Disposable {
   return vscode.window.registerTerminalProfileProvider('aiSandbox.terminal', {
     async provideTerminalProfile() {
       try {

@@ -15,8 +15,17 @@ export function attachedContainerAuthority(containerName: string): string {
 }
 
 /** The Dev Containers extension reads per-container settings from <its globalStorage>/nameConfigs/<container>.json. */
-export function nameConfigFile(ourGlobalStorage: string, providerExtensionId: string, containerName: string): string {
-  return path.join(path.dirname(ourGlobalStorage), providerExtensionId.toLowerCase(), 'nameConfigs', `${containerName}.json`);
+export function nameConfigFile(
+  ourGlobalStorage: string,
+  providerExtensionId: string,
+  containerName: string,
+): string {
+  return path.join(
+    path.dirname(ourGlobalStorage),
+    providerExtensionId.toLowerCase(),
+    'nameConfigs',
+    `${containerName}.json`,
+  );
 }
 
 export function extensionIds(sb: Sandbox): string[] {
@@ -24,14 +33,23 @@ export function extensionIds(sb: Sandbox): string[] {
 }
 
 export function nameConfig(sb: Sandbox) {
-  return { workspaceFolder: workspaceTargets(sb.config.folders)[0] ?? '/workspaces', remoteUser: 'dev', extensions: extensionIds(sb) };
+  return {
+    workspaceFolder: workspaceTargets(sb.config.folders)[0] ?? '/workspaces',
+    remoteUser: 'dev',
+    extensions: extensionIds(sb),
+  };
 }
 
 export function workspaceFile(sb: Sandbox): { path: string; content: string } {
   const folders = workspaceTargets(sb.config.folders).map((p) => ({ path: p }));
   return {
     path: `${WORKSPACE_DIR}/${sb.config.name}.code-workspace`,
-    content: JSON.stringify({ folders, settings: { 'window.title': `🛡 ${sb.config.name} — \${activeEditorShort}` } }, null, 2) + '\n',
+    content:
+      JSON.stringify(
+        { folders, settings: { 'window.title': `🛡 ${sb.config.name} — \${activeEditorShort}` } },
+        null,
+        2,
+      ) + '\n',
   };
 }
 
@@ -45,7 +63,9 @@ export async function prepareDevContainers(
 ): Promise<{ nameConfig: boolean }> {
   if (sb.config.mode === 'shared' || sb.config.folders.length > 1) {
     const wf = workspaceFile(sb);
-    await manager.exec(sb.config.id, ['sh', '-c', `mkdir -p ${WORKSPACE_DIR} && cat > '${wf.path}'`], { input: wf.content });
+    await manager.exec(sb.config.id, ['sh', '-c', `mkdir -p ${WORKSPACE_DIR} && cat > '${wf.path}'`], {
+      input: wf.content,
+    });
     log(`Wrote workspace file ${wf.path}`);
   }
   const provider = editor.devContainers;
@@ -53,11 +73,16 @@ export async function prepareDevContainers(
   const file = nameConfigFile(context.globalStorageUri.fsPath, provider.extensionId, sb.containerName);
   try {
     await vscode.workspace.fs.createDirectory(vscode.Uri.file(path.dirname(file)));
-    await vscode.workspace.fs.writeFile(vscode.Uri.file(file), Buffer.from(JSON.stringify(nameConfig(sb), null, 2)));
+    await vscode.workspace.fs.writeFile(
+      vscode.Uri.file(file),
+      Buffer.from(JSON.stringify(nameConfig(sb), null, 2)),
+    );
     log(`Wrote ${file}`);
     return { nameConfig: true };
   } catch (e) {
-    log(`Could not write Dev Containers config (${(e as Error).message}); extensions will be installed after attach instead.`);
+    log(
+      `Could not write Dev Containers config (${(e as Error).message}); extensions will be installed after attach instead.`,
+    );
     await rememberPendingInstall(context, sb);
     return { nameConfig: false };
   }
@@ -71,7 +96,12 @@ export async function rememberPendingInstall(context: vscode.ExtensionContext, s
 }
 
 /** Open the sandbox in a new window via the Dev Containers attach URI. */
-export async function openViaDevContainers(context: vscode.ExtensionContext, manager: SandboxManager, editor: EditorInfo, sb: Sandbox): Promise<void> {
+export async function openViaDevContainers(
+  context: vscode.ExtensionContext,
+  manager: SandboxManager,
+  editor: EditorInfo,
+  sb: Sandbox,
+): Promise<void> {
   await prepareDevContainers(context, manager, editor, sb);
   const authority = attachedContainerAuthority(sb.containerName);
   const shared = sb.config.mode === 'shared' || sb.config.folders.length > 1;
@@ -95,15 +125,19 @@ export async function installViaServerCli(
 ): Promise<{ installed: string[]; failed: string[] }> {
   const find = `ls -1d $HOME/${serverDir}/bin/*/bin/*-server $HOME/${serverDir}/bin/*/bin/code-server 2>/dev/null | head -n1`;
   let cli = '';
-  for (const start = Date.now(); !cli && Date.now() - start < waitMs && !token?.isCancellationRequested; ) {
+  for (const start = Date.now(); !cli && Date.now() - start < waitMs && !token?.isCancellationRequested;) {
     cli = (await manager.exec(sb.config.id, ['sh', '-c', find], { allowFailure: true })).stdout.trim();
     if (!cli) await new Promise((r) => setTimeout(r, 3000));
   }
-  if (!cli) throw new Error(`Remote server not found in ~/${serverDir} — open the sandbox in the editor first.`);
+  if (!cli)
+    throw new Error(`Remote server not found in ~/${serverDir} — open the sandbox in the editor first.`);
   const installed: string[] = [];
   const failed: string[] = [];
   for (const id of ids) {
-    const r = await manager.exec(sb.config.id, [cli, '--install-extension', id], { allowFailure: true, token });
+    const r = await manager.exec(sb.config.id, [cli, '--install-extension', id], {
+      allowFailure: true,
+      token,
+    });
     log(r.stdout.trim() || r.stderr.trim());
     (r.code === 0 ? installed : failed).push(id);
   }
@@ -111,19 +145,39 @@ export async function installViaServerCli(
 }
 
 /** Called on activation: finish extension installs that couldn't be configured before attach. */
-export async function resumePendingInstalls(context: vscode.ExtensionContext, manager: SandboxManager, editor: EditorInfo, insideName: string | undefined): Promise<void> {
+export async function resumePendingInstalls(
+  context: vscode.ExtensionContext,
+  manager: SandboxManager,
+  editor: EditorInfo,
+  insideName: string | undefined,
+): Promise<void> {
   if (!insideName) return;
   const pending = context.globalState.get<Record<string, string[]>>(PENDING_KEY, {});
   const ids = pending[insideName];
   if (!ids?.length) return;
   const sb = await manager.get(insideName);
   if (!sb) return;
-  await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: `Installing AI extensions in sandbox ${insideName}…` }, async () => {
-    const r = await installViaServerCli(manager, sb, editor.serverDir, ids, () => {});
-    const rest = { ...pending };
-    delete rest[insideName];
-    await context.globalState.update(PENDING_KEY, rest);
-    if (r.failed.length) vscode.window.showWarningMessage(`Could not install: ${r.failed.join(', ')}. Install them from the Extensions view (they install inside the sandbox).`);
-    else vscode.window.showInformationMessage(`Installed ${r.installed.length} extension(s) in the sandbox. Reload the window to activate them.`, 'Reload').then((x) => x && vscode.commands.executeCommand('workbench.action.reloadWindow'));
-  });
+  await vscode.window.withProgress(
+    {
+      location: vscode.ProgressLocation.Notification,
+      title: `Installing AI extensions in sandbox ${insideName}…`,
+    },
+    async () => {
+      const r = await installViaServerCli(manager, sb, editor.serverDir, ids, () => {});
+      const rest = { ...pending };
+      delete rest[insideName];
+      await context.globalState.update(PENDING_KEY, rest);
+      if (r.failed.length)
+        vscode.window.showWarningMessage(
+          `Could not install: ${r.failed.join(', ')}. Install them from the Extensions view (they install inside the sandbox).`,
+        );
+      else
+        vscode.window
+          .showInformationMessage(
+            `Installed ${r.installed.length} extension(s) in the sandbox. Reload the window to activate them.`,
+            'Reload',
+          )
+          .then((x) => x && vscode.commands.executeCommand('workbench.action.reloadWindow'));
+    },
+  );
 }

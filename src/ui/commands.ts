@@ -21,7 +21,10 @@ export interface Services {
 
 type Arg = Node | string | Sandbox | undefined;
 
-export async function pickSandbox(manager: SandboxManager, filter?: (s: Sandbox) => boolean): Promise<Sandbox | undefined> {
+export async function pickSandbox(
+  manager: SandboxManager,
+  filter?: (s: Sandbox) => boolean,
+): Promise<Sandbox | undefined> {
   const all = (await manager.list()).filter(filter ?? (() => true));
   if (!all.length) {
     vscode.window.showInformationMessage('No matching sandboxes.', 'New Sandbox').then((r) => {
@@ -31,14 +34,24 @@ export async function pickSandbox(manager: SandboxManager, filter?: (s: Sandbox)
   }
   if (all.length === 1) return all[0];
   const pick = await vscode.window.showQuickPick(
-    all.map((s) => ({ label: `$(vm) ${s.config.name}`, description: s.state, detail: s.config.folders.join(', '), s })),
+    all.map((s) => ({
+      label: `$(vm) ${s.config.name}`,
+      description: s.state,
+      detail: s.config.folders.join(', '),
+      s,
+    })),
     { placeHolder: 'Select a sandbox' },
   );
   return pick?.s;
 }
 
-async function resolve(manager: SandboxManager, arg: Arg, filter?: (s: Sandbox) => boolean): Promise<Sandbox | undefined> {
-  if (arg && typeof arg === 'object' && 'type' in arg && (arg.type === 'sandbox' || arg.type === 'group')) return arg.sandbox;
+async function resolve(
+  manager: SandboxManager,
+  arg: Arg,
+  filter?: (s: Sandbox) => boolean,
+): Promise<Sandbox | undefined> {
+  if (arg && typeof arg === 'object' && 'type' in arg && (arg.type === 'sandbox' || arg.type === 'group'))
+    return arg.sandbox;
   if (arg && typeof arg === 'object' && 'config' in arg) return arg;
   if (typeof arg === 'string') return manager.get(arg);
   return pickSandbox(manager, filter);
@@ -60,8 +73,7 @@ export function registerCommands(s: Services): void {
   const reg = (id: string, fn: (...a: never[]) => Thenable<unknown>) =>
     context.subscriptions.push(vscode.commands.registerCommand(id, guarded(fn)));
   const withSandbox =
-    (fn: (sb: Sandbox) => Thenable<unknown>, filter?: (s: Sandbox) => boolean) =>
-    async (arg?: Arg) => {
+    (fn: (sb: Sandbox) => Thenable<unknown>, filter?: (s: Sandbox) => boolean) => async (arg?: Arg) => {
       const sb = await resolve(manager, arg, filter);
       if (sb) await fn(sb);
     };
@@ -92,24 +104,55 @@ export function registerCommands(s: Services): void {
     vscode.commands.executeCommand('workbench.action.openSettings', '@ext:ahmadteeb.ai-sandbox'),
   );
   reg('aiSandbox.openWalkthrough', async () =>
-    vscode.commands.executeCommand('workbench.action.openWalkthrough', 'ahmadteeb.ai-sandbox#aiSandbox.getStarted', false),
+    vscode.commands.executeCommand(
+      'workbench.action.openWalkthrough',
+      'ahmadteeb.ai-sandbox#aiSandbox.getStarted',
+      false,
+    ),
   );
 
-  reg('aiSandbox.openInEditor', withSandbox((sb) => openInEditor(s, sb)));
-  reg('aiSandbox.openTerminal', withSandbox((sb) => openTerminal(manager, sb)));
-  reg('aiSandbox.openDashboard', withSandbox(async (sb) => DashboardPanel.show(s, sb.config.id)));
+  reg(
+    'aiSandbox.openInEditor',
+    withSandbox((sb) => openInEditor(s, sb)),
+  );
+  reg(
+    'aiSandbox.openTerminal',
+    withSandbox((sb) => openTerminal(manager, sb)),
+  );
+  reg(
+    'aiSandbox.openDashboard',
+    withSandbox(async (sb) => DashboardPanel.show(s, sb.config.id)),
+  );
   reg(
     'aiSandbox.start',
-    withSandbox((sb) => progress(`Starting ${sb.config.name}…`, () => manager.start(sb.config.id)), (x) => x.state === 'stopped'),
+    withSandbox(
+      (sb) => progress(`Starting ${sb.config.name}…`, () => manager.start(sb.config.id)),
+      (x) => x.state === 'stopped',
+    ),
   );
   reg(
     'aiSandbox.stop',
-    withSandbox((sb) => progress(`Stopping ${sb.config.name}…`, () => manager.stop(sb.config.id)), (x) => x.state === 'running'),
+    withSandbox(
+      (sb) => progress(`Stopping ${sb.config.name}…`, () => manager.stop(sb.config.id)),
+      (x) => x.state === 'running',
+    ),
   );
-  reg('aiSandbox.restart', withSandbox((sb) => progress(`Restarting ${sb.config.name}…`, () => manager.restart(sb.config.id))));
-  reg('aiSandbox.rebuild', withSandbox((sb) => rebuildWithProgress(manager, sb)));
-  reg('aiSandbox.edit', withSandbox(async (sb) => WizardPanel.show(s, { edit: sb.config })));
-  reg('aiSandbox.duplicate', withSandbox(async (sb) => WizardPanel.show(s, { duplicate: sb.config })));
+  reg(
+    'aiSandbox.restart',
+    withSandbox((sb) => progress(`Restarting ${sb.config.name}…`, () => manager.restart(sb.config.id))),
+  );
+  reg(
+    'aiSandbox.rebuild',
+    withSandbox((sb) => rebuildWithProgress(manager, sb)),
+  );
+  reg(
+    'aiSandbox.edit',
+    withSandbox(async (sb) => WizardPanel.show(s, { edit: sb.config })),
+  );
+  reg(
+    'aiSandbox.duplicate',
+    withSandbox(async (sb) => WizardPanel.show(s, { duplicate: sb.config })),
+  );
   reg(
     'aiSandbox.copyDockerCommand',
     withSandbox(async (sb) => {
@@ -117,12 +160,20 @@ export function registerCommands(s: Services): void {
       vscode.window.setStatusBarMessage('$(check) docker command copied', 3000);
     }),
   );
-  reg('aiSandbox.showLogs', withSandbox((sb) => showLogs(s, sb)));
-  reg('aiSandbox.delete', withSandbox((sb) => deleteSandbox(manager, sb)));
+  reg(
+    'aiSandbox.showLogs',
+    withSandbox((sb) => showLogs(s, sb)),
+  );
+  reg(
+    'aiSandbox.delete',
+    withSandbox((sb) => deleteSandbox(manager, sb)),
+  );
   reg('aiSandbox.unsandboxedWarning', async () => {
     if ((await s.statusBar.onWarningClicked()) !== 'open') return;
     const folder = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
-    const existing = folder ? (await manager.list()).find((x) => x.config.folders.includes(folder)) : undefined;
+    const existing = folder
+      ? (await manager.list()).find((x) => x.config.folders.includes(folder))
+      : undefined;
     if (existing) await openInEditor(s, existing);
     else await WizardPanel.show(s, { folder });
   });
@@ -130,13 +181,28 @@ export function registerCommands(s: Services): void {
   context.subscriptions.push(registerTerminalProfile(manager, () => pickSandbox(manager)));
 }
 
-export async function rebuildWithProgress(manager: SandboxManager, sb: Sandbox, config = sb.config): Promise<void> {
+export async function rebuildWithProgress(
+  manager: SandboxManager,
+  sb: Sandbox,
+  config = sb.config,
+): Promise<void> {
   await vscode.window.withProgress(
-    { location: vscode.ProgressLocation.Notification, title: `Rebuilding ${sb.config.name}`, cancellable: true },
+    {
+      location: vscode.ProgressLocation.Notification,
+      title: `Rebuilding ${sb.config.name}`,
+      cancellable: true,
+    },
     (p, token) =>
-      manager.rebuild(sb.config.id, config, { onStep: (step, st) => st === 'running' && p.report({ message: step }) }, token),
+      manager.rebuild(
+        sb.config.id,
+        config,
+        { onStep: (step, st) => st === 'running' && p.report({ message: step }) },
+        token,
+      ),
   );
-  vscode.window.showInformationMessage(`Sandbox ${sb.config.name} was rebuilt. Your home volume (logins, history) was kept.`);
+  vscode.window.showInformationMessage(
+    `Sandbox ${sb.config.name} was rebuilt. Your home volume (logins, history) was kept.`,
+  );
 }
 
 async function deleteSandbox(manager: SandboxManager, sb: Sandbox): Promise<void> {
@@ -173,7 +239,11 @@ async function showLogs(s: Services, sb: Sandbox): Promise<void> {
 async function startDockerDaemon(s: Services): Promise<void> {
   if (process.platform === 'linux') {
     const cmd = 'sudo systemctl start docker';
-    const r = await vscode.window.showInformationMessage(`Start the Docker daemon from a terminal: ${cmd}`, 'Copy command', 'Check again');
+    const r = await vscode.window.showInformationMessage(
+      `Start the Docker daemon from a terminal: ${cmd}`,
+      'Copy command',
+      'Check again',
+    );
     if (r === 'Copy command') await vscode.env.clipboard.writeText(cmd);
     if (r === 'Check again') await vscode.commands.executeCommand('aiSandbox.checkDocker');
     return;
@@ -182,8 +252,13 @@ async function startDockerDaemon(s: Services): Promise<void> {
   const child =
     process.platform === 'darwin'
       ? spawn('open', ['-a', 'Docker'], { detached: true, stdio: 'ignore' })
-      : spawn('cmd', ['/c', 'start', '', 'C:\\Program Files\\Docker\\Docker\\Docker Desktop.exe'], { detached: true, stdio: 'ignore' });
-  child.on('error', () => vscode.window.showErrorMessage('Could not start Docker Desktop automatically. Please start it manually.'));
+      : spawn('cmd', ['/c', 'start', '', 'C:\\Program Files\\Docker\\Docker\\Docker Desktop.exe'], {
+          detached: true,
+          stdio: 'ignore',
+        });
+  child.on('error', () =>
+    vscode.window.showErrorMessage('Could not start Docker Desktop automatically. Please start it manually.'),
+  );
   child.unref();
   await vscode.window.withProgress(
     { location: vscode.ProgressLocation.Notification, title: 'Starting Docker Desktop…', cancellable: true },

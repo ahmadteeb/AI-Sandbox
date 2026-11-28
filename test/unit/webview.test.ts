@@ -17,7 +17,12 @@ describe('webview CSP', () => {
 describe('edit flow diff', () => {
   it('lists what changed', () => {
     const a = newConfig({ name: 'x', folders: ['/p'] });
-    const b = { ...a, toolchains: ['node' as const], network: 'none' as const, resources: { ...a.resources, cpus: 4 } };
+    const b = {
+      ...a,
+      toolchains: ['node' as const],
+      network: 'none' as const,
+      resources: { ...a.resources, cpus: 4 },
+    };
     expect(configChanges(a, b)).toEqual(['Toolchains: — → node', 'Network: "full" → "none"', 'CPUs: 2 → 4']);
     expect(configChanges(a, a)).toEqual([]);
   });

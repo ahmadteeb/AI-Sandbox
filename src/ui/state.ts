@@ -13,7 +13,10 @@ export class AppState {
   constructor(readonly cli: DockerCli) {}
 
   async refreshDocker(): Promise<DockerStatus> {
-    this.docker = await detectDocker(this.cli).catch((e: Error) => ({ state: 'daemon-down' as const, message: e.message }));
+    this.docker = await detectDocker(this.cli).catch((e: Error) => ({
+      state: 'daemon-down' as const,
+      message: e.message,
+    }));
     await vscode.commands.executeCommand('setContext', 'aiSandbox.dockerState', this.docker.state);
     this.emitter.fire();
     return this.docker;

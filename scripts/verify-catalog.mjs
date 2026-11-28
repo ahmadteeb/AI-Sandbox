@@ -14,9 +14,14 @@ async function onMarketplace(id) {
 }
 let bad = 0;
 for (const e of catalog.filter((x) => x.kind === 'extension')) {
-  const actual = [(await onMarketplace(e.extensionId)) && 'marketplace', (await onOpenVsx(e.extensionId)) && 'openvsx'].filter(Boolean);
+  const actual = [
+    (await onMarketplace(e.extensionId)) && 'marketplace',
+    (await onOpenVsx(e.extensionId)) && 'openvsx',
+  ].filter(Boolean);
   const ok = JSON.stringify(actual) === JSON.stringify(e.registries);
   if (!ok) bad++;
-  console.log(`${ok ? 'ok ' : 'FIX'} ${e.extensionId}: catalog=${e.registries.join(',')} actual=${actual.join(',') || 'none'}`);
+  console.log(
+    `${ok ? 'ok ' : 'FIX'} ${e.extensionId}: catalog=${e.registries.join(',')} actual=${actual.join(',') || 'none'}`,
+  );
 }
 process.exit(bad ? 1 : 0);

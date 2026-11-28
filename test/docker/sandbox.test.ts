@@ -53,13 +53,20 @@ describe.skipIf(!ready)('real docker sandbox', () => {
   });
 
   it('cannot see the docker socket or host home', async () => {
-    const r = await manager.exec(config.id, ['sh', '-c', 'ls /var/run/docker.sock /run/docker.sock 2>&1; echo; ls /workspaces']);
+    const r = await manager.exec(config.id, [
+      'sh',
+      '-c',
+      'ls /var/run/docker.sock /run/docker.sock 2>&1; echo; ls /workspaces',
+    ]);
     expect(r.stdout).toMatch(/No such file/);
     expect(r.stdout).toContain(path.basename(project));
   });
 
   it('sees the mounted project', async () => {
-    const { stdout } = await manager.exec(config.id, ['cat', `/workspaces/${path.basename(project)}/hello.txt`]);
+    const { stdout } = await manager.exec(config.id, [
+      'cat',
+      `/workspaces/${path.basename(project)}/hello.txt`,
+    ]);
     expect(stdout).toBe('hi');
   });
 

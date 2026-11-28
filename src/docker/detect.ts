@@ -63,7 +63,11 @@ export async function detectDocker(cli: DockerCli, platform = process.platform):
           message: 'Docker is installed but your user cannot access the daemon.',
           hint: platform === 'linux' ? LINUX_GROUP_HINT : 'Restart Docker Desktop.',
         };
-      return { state: 'daemon-down', clientVersion, message: 'Docker is installed but the daemon is not running.' };
+      return {
+        state: 'daemon-down',
+        clientVersion,
+        message: 'Docker is installed but the daemon is not running.',
+      };
     }
     const info = (await cli.json<InfoJson>(['info']))[0] ?? {};
     return {
@@ -74,7 +78,8 @@ export async function detectDocker(cli: DockerCli, platform = process.platform):
       arch: v.Server.Arch ?? 'unknown',
       cpus: info.NCPU ?? os.cpus().length,
       memoryBytes: info.MemTotal ?? os.totalmem(),
-      desktop: /docker desktop/i.test(info.OperatingSystem ?? '') || /desktop/i.test(v.Server.Platform?.Name ?? ''),
+      desktop:
+        /docker desktop/i.test(info.OperatingSystem ?? '') || /desktop/i.test(v.Server.Platform?.Name ?? ''),
     };
   } catch (e) {
     if (e instanceof DockerNotFound) return { state: 'not-installed', message: 'Docker CLI was not found.' };

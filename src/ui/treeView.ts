@@ -8,7 +8,14 @@ import type { AppState } from './state';
 export type Node =
   | { type: 'sandbox'; sandbox: Sandbox }
   | { type: 'group'; sandbox: Sandbox; group: 'folders' | 'ports' | 'tools' }
-  | { type: 'leaf'; label: string; description?: string; icon: string; tooltip?: string; command?: vscode.Command };
+  | {
+      type: 'leaf';
+      label: string;
+      description?: string;
+      icon: string;
+      tooltip?: string;
+      command?: vscode.Command;
+    };
 
 const STATE_ICON: Record<SandboxState, vscode.ThemeIcon> = {
   running: new vscode.ThemeIcon('vm-running', new vscode.ThemeColor('charts.green')),
@@ -19,7 +26,11 @@ const STATE_ICON: Record<SandboxState, vscode.ThemeIcon> = {
   error: new vscode.ThemeIcon('error', new vscode.ThemeColor('errorForeground')),
 };
 
-const basename = (p: string) => p.replace(/[\\/]+$/, '').split(/[\\/]/).pop() ?? p;
+const basename = (p: string) =>
+  p
+    .replace(/[\\/]+$/, '')
+    .split(/[\\/]/)
+    .pop() ?? p;
 
 export function sandboxTooltip(s: Sandbox): vscode.MarkdownString {
   const c = s.config;
@@ -31,7 +42,9 @@ export function sandboxTooltip(s: Sandbox): vscode.MarkdownString {
   md.appendMarkdown(`- **Toolchains:** ${c.toolchains.join(', ') || '—'}\n`);
   md.appendMarkdown(`- **AI tools:** ${tools}\n`);
   md.appendMarkdown(`- **Network:** ${c.network === 'full' ? 'Full' : 'None (offline)'}\n`);
-  md.appendMarkdown(`- **Limits:** ${c.resources.cpus} CPU · ${c.resources.memoryGb} GB · ${c.resources.pids} PIDs\n`);
+  md.appendMarkdown(
+    `- **Limits:** ${c.resources.cpus} CPU · ${c.resources.memoryGb} GB · ${c.resources.pids} PIDs\n`,
+  );
   if (s.error) md.appendMarkdown(`\n$(error) ${s.error}\n`);
   return md;
 }
@@ -45,7 +58,10 @@ export class SandboxTree implements vscode.TreeDataProvider<Node>, vscode.Dispos
     private readonly manager: SandboxManager,
     private readonly state: AppState,
   ) {
-    this.subs.push(manager.onDidChange(() => this.refresh()), state.onDidChange(() => this.refresh()));
+    this.subs.push(
+      manager.onDidChange(() => this.refresh()),
+      state.onDidChange(() => this.refresh()),
+    );
   }
 
   refresh(): void {
@@ -67,7 +83,11 @@ export class SandboxTree implements vscode.TreeDataProvider<Node>, vscode.Dispos
       return list.map((sandbox) => ({ type: 'sandbox', sandbox }));
     }
     if (node.type === 'sandbox')
-      return (['folders', 'ports', 'tools'] as const).map((group) => ({ type: 'group', sandbox: node.sandbox, group }));
+      return (['folders', 'ports', 'tools'] as const).map((group) => ({
+        type: 'group',
+        sandbox: node.sandbox,
+        group,
+      }));
     if (node.type === 'group') return this.groupChildren(node.sandbox, node.group);
     return [];
   }
@@ -85,14 +105,19 @@ export class SandboxTree implements vscode.TreeDataProvider<Node>, vscode.Dispos
       }));
     }
     if (group === 'ports') {
-      if (s.config.network === 'none') return [{ type: 'leaf', label: 'Network disabled', icon: 'circle-slash' }];
+      if (s.config.network === 'none')
+        return [{ type: 'leaf', label: 'Network disabled', icon: 'circle-slash' }];
       if (!s.ports.length) return [{ type: 'leaf', label: 'No forwarded ports', icon: 'info' }];
       return s.ports.map((p) => ({
         type: 'leaf',
         label: `${p.container}`,
         description: `→ 127.0.0.1:${p.host}`,
         icon: 'plug',
-        command: { command: 'vscode.open', title: 'Open', arguments: [vscode.Uri.parse(`http://127.0.0.1:${p.host}`)] },
+        command: {
+          command: 'vscode.open',
+          title: 'Open',
+          arguments: [vscode.Uri.parse(`http://127.0.0.1:${p.host}`)],
+        },
       }));
     }
     if (!s.config.aiTools.length) return [{ type: 'leaf', label: 'No AI tools selected', icon: 'info' }];
@@ -110,7 +135,8 @@ export class SandboxTree implements vscode.TreeDataProvider<Node>, vscode.Dispos
       const item = new vscode.TreeItem(s.config.name, vscode.TreeItemCollapsibleState.Collapsed);
       item.id = s.config.id;
       item.iconPath = STATE_ICON[s.state];
-      item.description = s.state === 'running' ? `running · ${s.config.folders.map(basename).join(', ')}` : s.state;
+      item.description =
+        s.state === 'running' ? `running · ${s.config.folders.map(basename).join(', ')}` : s.state;
       item.tooltip = sandboxTooltip(s);
       item.contextValue = `sandbox.${s.state}`;
       item.accessibilityInformation = { label: `Sandbox ${s.config.name}, ${s.state}` };

@@ -24,15 +24,26 @@ export function hostPort(sb: Sandbox): number | undefined {
 }
 
 async function hasCodeServer(manager: SandboxManager, sb: Sandbox): Promise<boolean> {
-  return (await manager.exec(sb.config.id, ['sh', '-c', 'command -v code-server'], { allowFailure: true })).code === 0;
+  return (
+    (await manager.exec(sb.config.id, ['sh', '-c', 'command -v code-server'], { allowFailure: true }))
+      .code === 0
+  );
 }
 
 /** Install selected extensions with code-server (from Open VSX). Returns ids that failed. */
-export async function installCodeServerExtensions(manager: SandboxManager, sb: Sandbox, log: (l: string) => void, token?: CancelToken): Promise<string[]> {
+export async function installCodeServerExtensions(
+  manager: SandboxManager,
+  sb: Sandbox,
+  log: (l: string) => void,
+  token?: CancelToken,
+): Promise<string[]> {
   const failed: string[] = [];
   for (const id of extensionIds(sb)) {
     if (token?.isCancellationRequested) break;
-    const r = await manager.exec(sb.config.id, ['code-server', '--install-extension', id], { allowFailure: true, token });
+    const r = await manager.exec(sb.config.id, ['code-server', '--install-extension', id], {
+      allowFailure: true,
+      token,
+    });
     log((r.stdout + r.stderr).trim());
     if (r.code !== 0) failed.push(id);
   }
@@ -40,25 +51,44 @@ export async function installCodeServerExtensions(manager: SandboxManager, sb: S
 }
 
 /** Start code-server inside the sandbox (127.0.0.1-published port, password auth) and return its URL. */
-export async function startCodeServer(manager: SandboxManager, secrets: vscode.SecretStorage, sb: Sandbox): Promise<{ url: string; password: string }> {
+export async function startCodeServer(
+  manager: SandboxManager,
+  secrets: vscode.SecretStorage,
+  sb: Sandbox,
+): Promise<{ url: string; password: string }> {
   if (sb.config.network === 'none')
-    throw new CodeServerUnavailable('code-server needs a published port, which is unavailable when the sandbox network is disabled. Use the sandbox terminal, or install a Dev Containers extension.');
+    throw new CodeServerUnavailable(
+      'code-server needs a published port, which is unavailable when the sandbox network is disabled. Use the sandbox terminal, or install a Dev Containers extension.',
+    );
   if (!(await hasCodeServer(manager, sb)) || !hostPort(sb))
-    throw new CodeServerUnavailable(`Sandbox "${sb.config.name}" was built without code-server. Rebuild it to enable code-server mode.`);
+    throw new CodeServerUnavailable(
+      `Sandbox "${sb.config.name}" was built without code-server. Rebuild it to enable code-server mode.`,
+    );
   const port = hostPort(sb)!;
   const password = await getPassword(secrets, sb.config.name);
-  const running = (await manager.exec(sb.config.id, ['pgrep', '-f', 'code-server'], { allowFailure: true })).code === 0;
+  const running =
+    (await manager.exec(sb.config.id, ['pgrep', '-f', 'code-server'], { allowFailure: true })).code === 0;
   if (!running) {
     const shared = sb.config.mode === 'shared' || sb.config.folders.length > 1;
-    const target = shared ? workspaceFile(sb).path : (workspaceTargets(sb.config.folders)[0] ?? '/workspaces');
+    const target = shared
+      ? workspaceFile(sb).path
+      : (workspaceTargets(sb.config.folders)[0] ?? '/workspaces');
     if (shared) {
       const wf = workspaceFile(sb);
-      await manager.exec(sb.config.id, ['sh', '-c', `mkdir -p "$(dirname '${wf.path}')" && cat > '${wf.path}'`], { input: wf.content });
+      await manager.exec(
+        sb.config.id,
+        ['sh', '-c', `mkdir -p "$(dirname '${wf.path}')" && cat > '${wf.path}'`],
+        { input: wf.content },
+      );
     }
     // Bind inside the container; Docker publishes it on 127.0.0.1 only.
     await manager.exec(
       sb.config.id,
-      ['sh', '-c', `code-server --bind-addr 0.0.0.0:${CODE_SERVER_PORT} --auth password --disable-telemetry --disable-update-check '${target}' > /tmp/code-server.log 2>&1`],
+      [
+        'sh',
+        '-c',
+        `code-server --bind-addr 0.0.0.0:${CODE_SERVER_PORT} --auth password --disable-telemetry --disable-update-check '${target}' > /tmp/code-server.log 2>&1`,
+      ],
       { detach: true, env: { PASSWORD: password } },
     );
   }
@@ -81,13 +111,21 @@ async function waitForHttp(url: string, timeoutMs: number): Promise<void> {
   throw new Error('code-server did not start within 30 s (see /tmp/code-server.log in the sandbox).');
 }
 
-export async function openViaCodeServer(manager: SandboxManager, secrets: vscode.SecretStorage, sb: Sandbox, openIn: 'external' | 'simpleBrowser'): Promise<void> {
+export async function openViaCodeServer(
+  manager: SandboxManager,
+  secrets: vscode.SecretStorage,
+  sb: Sandbox,
+  openIn: 'external' | 'simpleBrowser',
+): Promise<void> {
   const { url, password } = await vscode.window.withProgress(
     { location: vscode.ProgressLocation.Notification, title: `Starting code-server in ${sb.config.name}…` },
     () => startCodeServer(manager, secrets, sb),
   );
   if (openIn === 'simpleBrowser') await vscode.commands.executeCommand('simpleBrowser.show', url);
   else await vscode.env.openExternal(vscode.Uri.parse(url));
-  const pick = await vscode.window.showInformationMessage(`code-server for "${sb.config.name}" is running at ${url} (only reachable from this machine).`, 'Copy password');
+  const pick = await vscode.window.showInformationMessage(
+    `code-server for "${sb.config.name}" is running at ${url} (only reachable from this machine).`,
+    'Copy password',
+  );
   if (pick) await vscode.env.clipboard.writeText(password);
 }

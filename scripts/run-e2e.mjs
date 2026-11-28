@@ -20,7 +20,10 @@ const cmd = !hasDisplay && xvfb ? ['xvfb-run', '-a', 'npx', 'vscode-test'] : ['n
 const r = spawnSync(cmd[0], cmd.slice(1), { stdio: 'pipe', encoding: 'utf8' });
 process.stdout.write(r.stdout ?? '');
 process.stderr.write(r.stderr ?? '');
-if (r.status !== 0 && /ENOTFOUND|EAI_AGAIN|getaddrinfo|Failed to download/i.test((r.stdout ?? '') + (r.stderr ?? ''))) {
+if (
+  r.status !== 0 &&
+  /ENOTFOUND|EAI_AGAIN|getaddrinfo|Failed to download/i.test((r.stdout ?? '') + (r.stderr ?? ''))
+) {
   console.log('SKIP e2e: could not download VS Code (offline?)');
   process.exit(0);
 }

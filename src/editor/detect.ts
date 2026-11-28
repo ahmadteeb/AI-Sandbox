@@ -4,7 +4,10 @@ export type EditorKind = 'vscode' | 'cursor' | 'windsurf' | 'vscodium' | 'antigr
 
 /** Known Dev Containers–compatible providers. Other forks are detected by the attach command alone. */
 export const DEV_CONTAINER_PROVIDERS: DevContainersProvider[] = [
-  { extensionId: 'ms-vscode-remote.remote-containers', attachCommand: 'remote-containers.attachToRunningContainer' },
+  {
+    extensionId: 'ms-vscode-remote.remote-containers',
+    attachCommand: 'remote-containers.attachToRunningContainer',
+  },
   { extensionId: 'anysphere.remote-containers', attachCommand: 'remote-containers.attachToRunningContainer' },
 ];
 
@@ -57,25 +60,46 @@ export function registryFor(appName: string): RegistryKind {
 export function detectEditor(env: EditorEnv): EditorInfo {
   const exts = env.extensions.map((e) => e.toLowerCase());
   const provider =
-    DEV_CONTAINER_PROVIDERS.find((p) => exts.includes(p.extensionId) && env.commands.includes(p.attachCommand)) ??
+    DEV_CONTAINER_PROVIDERS.find(
+      (p) => exts.includes(p.extensionId) && env.commands.includes(p.attachCommand),
+    ) ??
     DEV_CONTAINER_PROVIDERS.find((p) => exts.includes(p.extensionId)) ??
     // Some forks bundle the provider under an unknown id but still expose the command.
     (env.commands.includes('remote-containers.attachToRunningContainer')
-      ? { extensionId: 'ms-vscode-remote.remote-containers', attachCommand: 'remote-containers.attachToRunningContainer' }
+      ? {
+          extensionId: 'ms-vscode-remote.remote-containers',
+          attachCommand: 'remote-containers.attachToRunningContainer',
+        }
       : undefined);
   const kind = editorKind(env.appName, env.uriScheme);
-  return { kind, appName: env.appName, registry: registryFor(env.appName), devContainers: provider, serverDir: SERVER_DIRS[kind] };
+  return {
+    kind,
+    appName: env.appName,
+    registry: registryFor(env.appName),
+    devContainers: provider,
+    serverDir: SERVER_DIRS[kind],
+  };
 }
 
 export type OpenMode = 'auto' | 'devcontainers' | 'code-server';
 
 /** Which open mechanism to use, and why (shown to the user). */
-export function chooseOpenMode(info: EditorInfo, setting: OpenMode): { mode: 'devcontainers' | 'code-server'; reason: string } {
-  if (setting === 'code-server') return { mode: 'code-server', reason: 'the "aiSandbox.openMode" setting is "code-server"' };
+export function chooseOpenMode(
+  info: EditorInfo,
+  setting: OpenMode,
+): { mode: 'devcontainers' | 'code-server'; reason: string } {
+  if (setting === 'code-server')
+    return { mode: 'code-server', reason: 'the "aiSandbox.openMode" setting is "code-server"' };
   if (info.devContainers)
-    return { mode: 'devcontainers', reason: `${info.devContainers.extensionId} was found${setting === 'devcontainers' ? ' (forced by setting)' : ''}` };
+    return {
+      mode: 'devcontainers',
+      reason: `${info.devContainers.extensionId} was found${setting === 'devcontainers' ? ' (forced by setting)' : ''}`,
+    };
   if (setting === 'devcontainers')
-    return { mode: 'code-server', reason: 'openMode is "devcontainers" but no Dev Containers extension is installed' };
+    return {
+      mode: 'code-server',
+      reason: 'openMode is "devcontainers" but no Dev Containers extension is installed',
+    };
   return { mode: 'code-server', reason: 'no Dev Containers–compatible extension is installed' };
 }
 
