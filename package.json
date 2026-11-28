@@ -477,7 +477,60 @@
           "icon": "shield"
         }
       ]
-    }
+    },
+    "walkthroughs": [
+      {
+        "id": "aiSandbox.getStarted",
+        "title": "Get started with AI Sandbox",
+        "description": "Run AI agents in an isolated Docker sandbox instead of on your machine.",
+        "steps": [
+          {
+            "id": "installDocker",
+            "title": "Install Docker",
+            "description": "AI Sandbox needs Docker (Engine, Desktop, Colima or OrbStack).\n[Install Docker](command:aiSandbox.installDocker)\n[Check Docker](command:aiSandbox.checkDocker)",
+            "media": {
+              "markdown": "media/walkthrough/install-docker.md"
+            },
+            "completionEvents": [
+              "onContext:aiSandbox.dockerState == ready"
+            ]
+          },
+          {
+            "id": "createSandbox",
+            "title": "Create a sandbox",
+            "description": "Pick a project folder, toolchains and AI tools in the setup wizard.\n[New Sandbox](command:aiSandbox.newSandbox)",
+            "media": {
+              "markdown": "media/walkthrough/create-sandbox.md"
+            },
+            "completionEvents": [
+              "onContext:aiSandbox.hasSandboxes"
+            ]
+          },
+          {
+            "id": "openEditor",
+            "title": "Open it in your editor",
+            "description": "Connect a window into the sandbox so AI extensions run inside it.\n[Open in Editor](command:aiSandbox.openInEditor)",
+            "media": {
+              "markdown": "media/walkthrough/open-editor.md"
+            },
+            "completionEvents": [
+              "onCommand:aiSandbox.openInEditor"
+            ]
+          },
+          {
+            "id": "signIn",
+            "title": "Sign in to your AI tool inside the sandbox",
+            "description": "Logins stay in the sandbox volume and never touch your host.\n[Open Terminal](command:aiSandbox.openTerminal)",
+            "media": {
+              "markdown": "media/walkthrough/sign-in.md"
+            },
+            "completionEvents": [
+              "onCommand:aiSandbox.openTerminal"
+            ]
+          }
+        ]
+      }
+    ]
   },
   "scripts": {
     "build": "node esbuild.mjs",

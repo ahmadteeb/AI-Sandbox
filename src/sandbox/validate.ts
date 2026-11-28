@@ -38,3 +38,23 @@ export function validPort(p: number): boolean {
 }
 
 export const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
+
+/** Map each host folder to a unique /workspaces/<name>. */
+export function workspaceTargets(folders: string[]): string[] {
+  const used = new Set<string>();
+  return folders.map((f) => {
+    const base = sanitizeSegment(basenameAny(f)) || 'workspace';
+    let name = base;
+    for (let i = 2; used.has(name); i++) name = `${base}-${i}`;
+    used.add(name);
+    return `/workspaces/${name}`;
+  });
+}
+
+function basenameAny(p: string): string {
+  return p.replace(/[\\/]+$/, '').split(/[\\/]/).pop() ?? '';
+}
+
+function sanitizeSegment(s: string): string {
+  return s.replace(/[^A-Za-z0-9._-]/g, '-').replace(/^\.+/, '');
+}

@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import type { SandboxManager } from '../sandbox/manager';
 import { workspaceTargets } from '../sandbox/runArgs';
 import type { Sandbox } from '../sandbox/types';
+import { friendlyError } from './errors';
 import { dockerPath } from './settings';
 
 export function terminalOptions(s: Sandbox): vscode.TerminalOptions {
@@ -32,10 +33,15 @@ export async function openTerminal(manager: SandboxManager, s: Sandbox): Promise
 export function registerTerminalProfile(manager: SandboxManager, pick: () => Promise<Sandbox | undefined>): vscode.Disposable {
   return vscode.window.registerTerminalProfileProvider('aiSandbox.terminal', {
     async provideTerminalProfile() {
-      const s = await pick();
-      if (!s) return undefined;
-      await ensureRunning(manager, s);
-      return new vscode.TerminalProfile(terminalOptions(s));
+      try {
+        const s = await pick();
+        if (!s) return undefined;
+        await ensureRunning(manager, s);
+        return new vscode.TerminalProfile(terminalOptions(s));
+      } catch (e) {
+        await friendlyError(e);
+        return undefined;
+      }
     },
   });
 }

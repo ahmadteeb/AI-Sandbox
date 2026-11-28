@@ -216,3 +216,14 @@ code, pre, .mono { font-family: var(--vscode-editor-font-family); font-size: var
 }
 .collapsible-body { padding: 8px 0; }
 vscode-collapsible { margin-bottom: var(--gap); display: block; }
+.dash-header .spacer { flex: 1; }
+
+/* High-contrast themes: VS Code sets these body classes; make selection and borders unmistakable. */
+body.vscode-high-contrast .card,
+body.vscode-high-contrast .toggle-card,
+body.vscode-high-contrast .radio-card { border-color: var(--vscode-contrastBorder); }
+body.vscode-high-contrast .toggle-card.selected,
+body.vscode-high-contrast .radio-card.selected { outline: 2px solid var(--vscode-contrastActiveBorder, var(--vscode-focusBorder)); outline-offset: -2px; }
+body.vscode-high-contrast .chip[aria-pressed='true'] { outline: 2px solid var(--vscode-contrastActiveBorder); }
+body.vscode-high-contrast :focus-visible { outline: 2px dashed var(--vscode-contrastActiveBorder, var(--vscode-focusBorder)); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation-duration: 0s !important; } }

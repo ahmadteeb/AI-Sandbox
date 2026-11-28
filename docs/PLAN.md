@@ -356,11 +356,11 @@ Rules for every phase:
 - [x] `openMode` setting respected; clear notification explaining which mode was used and why.
 
 ### Phase 7 — Dashboard & polish
-- [ ] Sandbox Dashboard (§4.3) with live stats and logs.
-- [ ] Walkthrough (§4.6) with media.
-- [ ] Settings (§4.7) honored everywhere.
-- [ ] Accessibility pass (keyboard nav, aria labels, high-contrast theme check of CSS variables).
-- [ ] Error-message pass: every thrown error mapped to a friendly message + action.
+- [x] Sandbox Dashboard (§4.3) with live stats and logs.
+- [x] Walkthrough (§4.6) with media.
+- [x] Settings (§4.7) honored everywhere.
+- [x] Accessibility pass (keyboard nav, aria labels, high-contrast theme check of CSS variables).
+- [x] Error-message pass: every thrown error mapped to a friendly message + action.
 
 ### Phase 8 — Docs, packaging, QA
 - [ ] `README.md` (Marketplace-ready: hero, features, screenshots placeholders under `media/screenshots/`, how

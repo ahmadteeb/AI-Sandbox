@@ -1,30 +1,13 @@
 import * as path from 'node:path';
 import { labelArgs, labelsFor } from './labels';
 import type { PortBinding, SandboxConfig } from './types';
+import { workspaceTargets } from './validate';
 import { containerName, homeVolume } from './types';
 
 /** Host paths that must never be mounted (relative to the host home). */
 export const FORBIDDEN_HOME_DIRS = ['.ssh', '.aws', '.gnupg', '.config', '.gitconfig', '.docker', '.kube'];
 
-/** Map each host folder to a unique /workspaces/<name>. */
-export function workspaceTargets(folders: string[]): string[] {
-  const used = new Set<string>();
-  return folders.map((f) => {
-    const base = sanitizeSegment(basenameAny(f)) || 'workspace';
-    let name = base;
-    for (let i = 2; used.has(name); i++) name = `${base}-${i}`;
-    used.add(name);
-    return `/workspaces/${name}`;
-  });
-}
-
-function basenameAny(p: string): string {
-  return p.replace(/[\\/]+$/, '').split(/[\\/]/).pop() ?? '';
-}
-
-function sanitizeSegment(s: string): string {
-  return s.replace(/[^A-Za-z0-9._-]/g, '-').replace(/^\.+/, '');
-}
+export { workspaceTargets } from './validate';
 
 function norm(p: string, win: boolean): string {
   const n = (win ? path.win32 : path.posix).resolve(p).replace(/[\\/]+$/, '');

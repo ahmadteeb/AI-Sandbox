@@ -11,7 +11,7 @@ import { validateFolder } from '../../sandbox/runArgs';
 import type { SandboxConfig } from '../../sandbox/types';
 import type { BuildSnapshot, HostToWizard, WizardInit as InitData, WizardToHost } from '../../webview/shared/protocol';
 import type { Services } from '../commands';
-import { describeError } from '../errors';
+import { describeError, friendlyError } from '../errors';
 import { defaultNetwork, defaultResources, defaultUbuntu, openMode } from '../settings';
 import { openTerminal } from '../terminal';
 import { DashboardPanel } from './dashboardPanel';
@@ -48,7 +48,7 @@ export class WizardPanel {
 
   private constructor(private readonly s: Services) {
     // retainContextWhenHidden is not used: the host buffers build progress and replays it when the webview reloads.
-    this.panel = new Panel(s.context, { viewType: 'aiSandbox.wizard', title: 'New AI Sandbox', script: 'wizard' }, (m) => this.onMessage(m));
+    this.panel = new Panel(s.context, { viewType: 'aiSandbox.wizard', title: 'New AI Sandbox', script: 'wizard' }, (m) => this.onMessage(m).catch(friendlyError));
     this.panel.onDidDispose(() => {
       this.build?.cts.cancel();
       clearTimeout(this.logTimer);
