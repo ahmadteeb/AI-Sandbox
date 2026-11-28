@@ -1,0 +1,90 @@
+{
+  "name": "ai-sandbox",
+  "displayName": "AI Sandbox",
+  "description": "Run AI coding agents and extensions inside isolated Docker sandboxes, not on your host.",
+  "version": "0.1.0",
+  "publisher": "ahmadteeb",
+  "license": "MIT",
+  "author": {
+    "name": "Ahmad El-Khatib"
+  },
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ahmadteeb/ai-sandbox"
+  },
+  "bugs": {
+    "url": "https://github.com/ahmadteeb/ai-sandbox/issues"
+  },
+  "homepage": "https://github.com/ahmadteeb/ai-sandbox#readme",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other",
+    "AI",
+    "Machine Learning"
+  ],
+  "keywords": [
+    "ai",
+    "sandbox",
+    "docker",
+    "container",
+    "isolation",
+    "security",
+    "claude",
+    "copilot",
+    "codex",
+    "agent"
+  ],
+  "extensionKind": [
+    "ui"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "commands": [
+      {
+        "command": "aiSandbox.hello",
+        "title": "Hello",
+        "category": "AI Sandbox"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc -p . --noEmit",
+    "lint": "eslint src test",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:e2e": "node scripts/run-e2e.mjs",
+    "test:docker": "vitest run --config vitest.docker.config.mts",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run build && node scripts/check-icons.mjs",
+    "vscode:prepublish": "node esbuild.mjs --production",
+    "package": "vsce package",
+    "package:ovsx": "node scripts/package-ovsx.mjs"
+  },
+  "dependencies": {
+    "@vscode-elements/elements": "^2.5.1",
+    "@vscode/codicons": "^0.0.45"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.20.7",
+    "@types/pngjs": "^6.0.5",
+    "@types/vscode": "^1.90.0",
+    "@vscode/test-cli": "^0.0.15",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "ovsx": "^1.4.0",
+    "pngjs": "^7.0.0",
+    "prettier": "^3.10.1",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

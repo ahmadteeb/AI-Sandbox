@@ -1,0 +1,38 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Edit",
+      "Write",
+      "Bash(npm *)",
+      "Bash(npx *)",
+      "Bash(node *)",
+      "Bash(git *)",
+      "Bash(docker *)",
+      "Bash(xvfb-run *)",
+      "Bash(mkdir *)",
+      "Bash(ls *)",
+      "Bash(cat *)",
+      "Bash(cp *)",
+      "Bash(mv *)",
+      "Bash(rm -rf dist*)",
+      "Bash(rm -rf out*)",
+      "Bash(rm -rf node_modules*)",
+      "Bash(rm -rf .vscode-test*)",
+      "WebFetch(domain:marketplace.visualstudio.com)",
+      "WebFetch(domain:open-vsx.org)",
+      "WebFetch(domain:code.visualstudio.com)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:www.npmjs.com)"
+    ],
+    "deny": [
+      "Bash(npx vsce publish*)",
+      "Bash(npx @vscode/vsce publish*)",
+      "Bash(npx ovsx publish*)",
+      "Bash(git push*)",
+      "Bash(sudo *)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)"
+    ]
+  }
+}

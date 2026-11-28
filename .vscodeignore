@@ -1,0 +1,8 @@
+**
+!dist/**
+!media/**
+media/PUT-YOUR-ICONS-HERE.md
+!package.json
+!README.md
+!CHANGELOG.md
+!LICENSE
