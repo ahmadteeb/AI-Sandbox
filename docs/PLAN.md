@@ -321,12 +321,12 @@ Rules for every phase:
 - [x] Unit tests with a fake spawn.
 
 ### Phase 2 — Sandbox core
-- [ ] `types.ts`, `labels.ts` (encode/decode + schemaVersion migration stub).
-- [ ] `dockerfile.ts` generator + hash; snapshot tests for ≥5 configs.
-- [ ] `runArgs.ts` with all security defaults; tests asserting forbidden mounts/flags never appear.
-- [ ] `manager.ts`: list (from labels), create (build → volume → create → start), start/stop/restart, rebuild
+- [x] `types.ts`, `labels.ts` (encode/decode + schemaVersion migration stub).
+- [x] `dockerfile.ts` generator + hash; snapshot tests for ≥5 configs.
+- [x] `runArgs.ts` with all security defaults; tests asserting forbidden mounts/flags never appear.
+- [x] `manager.ts`: list (from labels), create (build → volume → create → start), start/stop/restart, rebuild
       (keeps home volume), remove (optional volume), logs, stats, events → `onDidChange`. Name validation.
-- [ ] Optional `test/docker` integration test: create a tiny sandbox, exec `id -u`, verify caps dropped
+- [x] Optional `test/docker` integration test: create a tiny sandbox, exec `id -u`, verify caps dropped
       (`grep Cap /proc/self/status`), verify no `/var/run/docker.sock`, then remove. Skipped if docker unavailable.
 
 ### Phase 3 — Native UI
