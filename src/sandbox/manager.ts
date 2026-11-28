@@ -8,6 +8,7 @@ import { decodeConfig, LABEL, labelArgs, labelsFor } from './labels';
 import { createArgs, dockerCommandPreview, validateFolder } from './runArgs';
 import type { CliInstall, PortBinding, Sandbox, SandboxConfig, SandboxState } from './types';
 import { containerName, DEFAULT_RESOURCES, homeVolume } from './types';
+import { ENV_NAME, validateName, validPort } from './validate';
 
 export type BuildStep = 'pull' | 'build' | 'volume' | 'container' | 'start';
 export const BUILD_STEPS: BuildStep[] = ['pull', 'build', 'volume', 'container', 'start'];
@@ -28,33 +29,7 @@ export interface ManagerDeps {
 }
 
 export const CODE_SERVER_PORT = 8080;
-const NAME_RE = /^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])$/;
-
-export function validateName(name: string, existing: string[] = []): string | undefined {
-  if (name.length < 2 || name.length > 40) return 'Name must be 2–40 characters.';
-  if (!NAME_RE.test(name)) return 'Use lowercase letters, digits and dashes (not at the start or end).';
-  if (existing.includes(name)) return `A sandbox named "${name}" already exists.`;
-  return undefined;
-}
-
-export function slugify(s: string): string {
-  const slug = s
-    .toLowerCase()
-    .normalize('NFKD')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 40)
-    .replace(/-+$/, '');
-  return slug.length >= 2 ? slug : `sandbox-${slug || 'x'}`.replace(/-$/, '');
-}
-
-/** Suggest a unique name based on the folder name. */
-export function suggestName(folder: string, existing: string[]): string {
-  const base = slugify(folder.replace(/[\\/]+$/, '').split(/[\\/]/).pop() ?? 'sandbox').slice(0, 36).replace(/-+$/, '');
-  let name = base;
-  for (let i = 2; existing.includes(name); i++) name = `${base}-${i}`;
-  return name;
-}
+export { slugify, suggestName, validateName } from './validate';
 
 export function newConfig(partial: Partial<SandboxConfig> = {}): SandboxConfig {
   return {
@@ -90,8 +65,8 @@ export function validateConfig(c: SandboxConfig, existingNames: string[], homeDi
   if (!(c.resources.cpus > 0)) errors.cpus = 'CPUs must be > 0.';
   if (!(c.resources.memoryGb >= 1)) errors.memoryGb = 'Memory must be at least 1 GB.';
   if (!(c.resources.pids >= 64)) errors.pids = 'PIDs limit must be at least 64.';
-  for (const p of c.ports) if (!Number.isInteger(p) || p < 1 || p > 65535) errors.ports = `Invalid port ${p}.`;
-  for (const k of Object.keys(c.env)) if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(k)) errors.env = `Invalid variable name "${k}".`;
+  for (const p of c.ports) if (!validPort(p)) errors.ports = `Invalid port ${p}.`;
+  for (const k of Object.keys(c.env)) if (!ENV_NAME.test(k)) errors.env = `Invalid variable name "${k}".`;
   return errors;
 }
 

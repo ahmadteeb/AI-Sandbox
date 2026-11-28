@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { CliInstall, Toolchain, UbuntuVersion } from './types';
 import { TOOLCHAINS } from './types';
+import { validAptPackage } from './validate';
 import { VERSIONS } from './versions';
 
 export interface ImageOptions {
@@ -77,10 +78,6 @@ export function normalize(o: ImageOptions): ImageOptions {
   };
 }
 
-const APT_NAME = /^[a-z0-9][a-z0-9+.-]*(?:=[A-Za-z0-9.+~:-]+)?$/;
-export function validAptPackage(p: string): boolean {
-  return APT_NAME.test(p);
-}
 
 export function generateDockerfile(opts: ImageOptions): string {
   const o = normalize(opts);

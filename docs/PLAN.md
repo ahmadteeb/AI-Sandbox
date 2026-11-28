@@ -337,12 +337,12 @@ Rules for every phase:
 - [x] Status bar (inside-sandbox indicator, unsandboxed-AI warning).
 
 ### Phase 4 — Webview foundation + Setup Wizard
-- [ ] `panel.ts`: strict CSP with nonce, `asWebviewUri`, typed message protocol (shared types), theme-aware CSS,
+- [x] `panel.ts`: strict CSP with nonce, `asWebviewUri`, typed message protocol (shared types), theme-aware CSS,
       retainContextWhenHidden only for build step.
-- [ ] Shared styles/components: stepper, card, radio cards, toggle cards grid, tag input, slider+number, code block
+- [x] Shared styles/components: stepper, card, radio cards, toggle cards grid, tag input, slider+number, code block
       with copy, progress list, badges, empty/error states.
-- [ ] Wizard steps 1–8 exactly as §4.2 including validation, persisted state, live build log, cancel, retry.
-- [ ] Edit flow: open wizard prefilled from an existing sandbox → "Rebuild required" summary.
+- [x] Wizard steps 1–8 exactly as §4.2 including validation, persisted state, live build log, cancel, retry.
+- [x] Edit flow: open wizard prefilled from an existing sandbox → "Rebuild required" summary.
 
 ### Phase 5 — AI catalog
 - [ ] `catalog.json` (§6) + loader + registry filter.
