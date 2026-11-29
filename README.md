@@ -15,7 +15,7 @@ Works in **VS Code** and its forks (**Cursor, Windsurf, VSCodium, Antigravity**,
 
 ## Features
 
-- **Setup wizard**: pick a folder, Ubuntu version, toolchains and AI tools, check the generated Dockerfile and
+- **Setup wizard**: pick a projects folder, Ubuntu version, toolchains and AI tools, check the generated Dockerfile and
   the exact `docker create` command, then build with live progress and logs.
 - **Curated AI tools catalog** (~20 extensions and CLI agents) plus **live search** of the Visual Studio
   Marketplace (VS Code) or Open VSX (forks). Nothing is preselected. Tools your editor can't install are marked.
@@ -38,7 +38,7 @@ Works in **VS Code** and its forks (**Cursor, Windsurf, VSCodium, Antigravity**,
 
 | | |
 |---|---|
-| **Filesystem** | Only the folder(s) you choose are bind-mounted, at `/workspaces/<folder>`. Your home folder, `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config`, `~/.gitconfig` and the Docker socket are **never** mounted. |
+| **Filesystem** | Only the projects folder you choose is bind-mounted, at `/workspaces/<folder>` (each subfolder is a project). Your home folder, `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config`, `~/.gitconfig` and the Docker socket are **never** mounted. |
 | **User** | Everything runs as the non-root user `dev` (your UID/GID on Linux, so file ownership stays correct). There is no `sudo`. |
 | **Privileges** | `--cap-drop=ALL`, `--security-opt=no-new-privileges`, never `--privileged`, no host PID/IPC/network namespaces, no devices. |
 | **Resources** | CPU, memory and process (PIDs) limits on every sandbox (defaults: 2 CPUs, 4 GB, 512). |
@@ -69,8 +69,8 @@ host, not in the sandbox). If your fork's `product.json` has no `serverDownloadU
 1. Install and start Docker.
 2. Open the **AI Sandbox** view in the activity bar and click **Create your first Sandbox** (or run
    **AI Sandbox: New Sandbox**).
-3. Pick your project folder and tools, review, and click **Create Sandbox**.
-4. Click **Open in Editor**, then sign in to your AI tool **inside** the sandbox.
+3. Pick the folder that will hold your projects, then your tools, review, and click **Create Sandbox**.
+4. In the sandbox, use **New Project** (creates a folder) or **Add Existing Project** (copies a folder in), then **Open in Editor** and pick the project. Sign in to your AI tool **inside** the sandbox.
 
 The **Get started with AI Sandbox** walkthrough (Help → Welcome) covers the same steps.
 
@@ -89,8 +89,8 @@ The **Get started with AI Sandbox** walkthrough (Help → Welcome) covers the sa
 
 ## FAQ
 
-**Does it protect my project folder?**
-No. The AI can read and change the project folder you mount, because that's its job. Use git (or a copy) for the
+**Does it protect my projects?**
+No. The AI can read and change everything in the projects folder you mount, because that's its job. Projects are separate folders, but they share one sandbox, so one project's AI session can see the others. Use git (or a copy) for the
 project. AI Sandbox protects **everything else** on your machine.
 
 **Where are my AI logins stored?**

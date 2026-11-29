@@ -61,6 +61,7 @@ export type WizardToHost =
   | { type: 'done'; action: 'open' | 'terminal' | 'dashboard' | 'close'; id: string };
 
 export interface DashboardData {
+  projects: string[];
   config: SandboxConfig;
   state: SandboxState;
   containerName: string;
@@ -94,8 +95,19 @@ export type DashboardToHost =
   | {
       type: 'action';
       action:
-        'open' | 'terminal' | 'start' | 'stop' | 'restart' | 'rebuild' | 'edit' | 'delete' | 'copyCommand';
+        | 'open'
+        | 'terminal'
+        | 'start'
+        | 'stop'
+        | 'restart'
+        | 'rebuild'
+        | 'edit'
+        | 'delete'
+        | 'copyCommand'
+        | 'newProject'
+        | 'addProject';
     }
+  | { type: 'openProject'; name: string }
   | { type: 'tab'; tab: 'overview' | 'resources' | 'tools' | 'logs' | 'settings' }
   | { type: 'followLogs'; follow: boolean }
   | { type: 'saveSettings'; config: SandboxConfig }

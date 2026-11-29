@@ -1,5 +1,5 @@
 import { suggestName, validateName } from '../../../sandbox/validate';
-import { button, card, segmented } from '../../shared/components';
+import { button, card } from '../../shared/components';
 import { h, icon, id } from '../../shared/dom';
 import type { Ctx, StepModule } from '../context';
 
@@ -9,7 +9,7 @@ let nameErr: HTMLElement | undefined;
 
 export function onFolders(ctx: Ctx, folders: string[], errors: Record<string, string>) {
   const c = ctx.s.config;
-  c.folders = c.mode === 'per-project' ? folders.slice(0, 1) : [...new Set([...c.folders, ...folders])];
+  c.folders = folders.slice(0, 1);
   ctx.s.folderErrors = { ...ctx.s.folderErrors, ...errors };
   for (const k of Object.keys(ctx.s.folderErrors)) if (!c.folders.includes(k)) delete ctx.s.folderErrors[k];
   if (!ctx.s.nameTouched && !ctx.isEdit && c.folders[0]) {
@@ -23,12 +23,11 @@ export function onFolders(ctx: Ctx, folders: string[], errors: Record<string, st
 
 function renderFolders(ctx: Ctx) {
   const c = ctx.s.config;
-  const shared = c.mode === 'shared';
   foldersEl?.replaceChildren(
     c.folders.length
       ? h(
           'ul',
-          { class: 'list-plain', 'aria-label': 'Selected folders' },
+          { class: 'list-plain', 'aria-label': 'Projects folder' },
           c.folders.map((f) =>
             h(
               'li',
@@ -59,23 +58,10 @@ function renderFolders(ctx: Ctx) {
       'div',
       { class: 'actions' },
       button(
-        shared ? 'Add folder…' : c.folders.length ? 'Change folder…' : 'Choose folder…',
-        () => ctx.post({ type: 'pickFolders', multi: shared }),
+        c.folders.length ? 'Change folder…' : 'Choose folder…',
+        () => ctx.post({ type: 'pickFolders', multi: false }),
         { icon: 'folder-opened' },
       ),
-      ctx.s.init.workspaceFolders.length
-        ? button(
-            shared && ctx.s.init.workspaceFolders.length > 1
-              ? 'Use all workspace folders'
-              : 'Use current workspace folder',
-            () =>
-              ctx.post({
-                type: 'validateFolders',
-                folders: shared ? ctx.s.init.workspaceFolders : ctx.s.init.workspaceFolders.slice(0, 1),
-              }),
-            { secondary: true, icon: 'root-folder' },
-          )
-        : null,
     ),
   );
 }
@@ -91,7 +77,7 @@ function renderNameError(ctx: Ctx) {
 
 export const projectStep: StepModule = {
   id: 'project',
-  title: 'Project',
+  title: 'Projects',
   render(ctx) {
     const c = ctx.s.config;
     foldersEl = h('div');
@@ -116,37 +102,21 @@ export const projectStep: StepModule = {
     const el = h(
       'div',
       null,
-      h('h1', { tabindex: '-1' }, 'Project'),
+      h('h1', { tabindex: '-1' }, 'Projects folder'),
       h(
         'p',
         { class: 'lead' },
-        'Pick the folder(s) the sandbox may see. Nothing else from your machine is mounted.',
+        'Choose the folder that will hold your projects. Nothing else from your machine is mounted.',
       ),
       card(
-        'Sandbox layout',
-        segmented(
-          'Sandbox layout',
-          [
-            { value: 'per-project', title: 'One sandbox per project', icon: 'folder' },
-            { value: 'shared', title: 'Shared workspace', icon: 'folder-library' },
-          ],
-          c.mode,
-          (v) => {
-            c.mode = v;
-            if (v === 'per-project') c.folders = c.folders.slice(0, 1);
-            ctx.update();
-            ctx.rerender();
-          },
-        ),
+        'Projects folder',
         h(
           'p',
           { class: 'hint' },
-          c.mode === 'shared'
-            ? 'Several folders share one sandbox and open as a multi-root workspace.'
-            : 'Recommended: each project gets its own isolated sandbox.',
+          'The sandbox sees only this folder. Each folder inside it is a project: create new ones or add existing ones from the sandbox, then open a project in the editor.',
         ),
+        foldersEl,
       ),
-      card('Folders', foldersEl),
       card(
         'Name',
         h(
@@ -171,7 +141,7 @@ export const projectStep: StepModule = {
   },
   invalid(ctx) {
     const c = ctx.s.config;
-    if (!c.folders.length) return 'Choose a project folder.';
+    if (!c.folders.length) return 'Choose a projects folder.';
     const fe = Object.values(ctx.s.folderErrors)[0];
     if (fe) return fe;
     return nameError(ctx);

@@ -2,6 +2,8 @@ import * as os from 'node:os';
 import * as vscode from 'vscode';
 import { CATALOG, findEntry } from '../../catalog/catalog';
 import { openInEditor } from '../../editor/open';
+import { proposalEnabled } from '../../editor/resolver';
+import { listProjects } from '../../sandbox/projects';
 import type { Sandbox, SandboxConfig } from '../../sandbox/types';
 import type { DashboardToHost, HostToDashboard } from '../../webview/shared/protocol';
 import type { Services } from '../commands';
@@ -73,9 +75,12 @@ export class DashboardPanel {
         image: sb.image,
         ports: sb.ports,
         error: sb.error,
-        editorMode: this.s.state.editor.devContainers
-          ? `Dev Containers (${this.s.state.editor.devContainers.extensionId})`
-          : 'No Dev Containers extension installed',
+        projects: listProjects(sb.config.folders[0] ?? ''),
+        editorMode: proposalEnabled.value
+          ? 'Built-in connection'
+          : this.s.state.editor.devContainers
+            ? `Dev Containers (${this.s.state.editor.devContainers.extensionId})`
+            : 'Not enabled — run “AI Sandbox: Enable Built-in Editor Connection”',
         toolNames,
         catalog: CATALOG,
         registry: this.s.state.editor.registry,
@@ -147,6 +152,11 @@ export class DashboardPanel {
       case 'saveSettings':
         await this.rebuild(m.config);
         return;
+      case 'openProject': {
+        const sb = await this.sandbox();
+        if (sb) await openInEditor(this.s, sb, m.name);
+        return;
+      }
       case 'action':
         break;
     }
@@ -180,6 +190,11 @@ export class DashboardPanel {
         return WizardPanel.show(this.s, { edit: sb.config });
       case 'delete':
         await vscode.commands.executeCommand('aiSandbox.delete', sb);
+        return;
+      case 'newProject':
+      case 'addProject':
+        await vscode.commands.executeCommand(`aiSandbox.${m.action}`, sb);
+        await this.sendData();
         return;
       case 'copyCommand':
         await vscode.env.clipboard.writeText(manager.createCommandPreview(sb.config));

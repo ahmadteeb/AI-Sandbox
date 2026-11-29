@@ -30,9 +30,9 @@ export function nameConfigFile(
 }
 
 /** Artizo keys its attach config by container name, with non-alphanumerics replaced by "_" (Docker may report the name with a leading "/"). */
-export function artizoConfigFiles(sb: Sandbox) {
+export function artizoConfigFiles(sb: Sandbox, folder?: string) {
   const dir = path.join(os.homedir(), '.config', 'artizo', 'attachConfigs');
-  const { workspaceFolder, remoteUser, extensions } = nameConfig(sb);
+  const { workspaceFolder, remoteUser, extensions } = nameConfig(sb, folder);
   return [sb.containerName, `/${sb.containerName}`].map((n) => ({
     file: path.join(dir, `${n.replace(/[^a-zA-Z0-9_-]/g, '_')}.json`),
     data: { containerName: n.replace(/^\//, ''), workspaceFolder, remoteUser, extensions },
@@ -43,9 +43,14 @@ export function extensionIds(sb: Sandbox): string[] {
   return sb.config.aiTools.filter((t) => t.kind === 'extension').map((t) => t.id);
 }
 
-export function nameConfig(sb: Sandbox) {
+/** Container path of a project inside the sandbox's projects folder. */
+export function projectPath(sb: Sandbox, project: string): string {
+  return `${workspaceTargets(sb.config.folders)[0] ?? '/workspaces'}/${project}`;
+}
+
+export function nameConfig(sb: Sandbox, folder?: string) {
   return {
-    workspaceFolder: workspaceTargets(sb.config.folders)[0] ?? '/workspaces',
+    workspaceFolder: folder ?? workspaceTargets(sb.config.folders)[0] ?? '/workspaces',
     remoteUser: 'dev',
     extensions: extensionIds(sb),
   };
@@ -71,6 +76,7 @@ export async function prepareDevContainers(
   editor: EditorInfo,
   sb: Sandbox,
   log: (l: string) => void = () => {},
+  folder?: string,
 ): Promise<{ nameConfig: boolean }> {
   if (sb.config.mode === 'shared' || sb.config.folders.length > 1) {
     const wf = workspaceFile(sb);
@@ -81,14 +87,21 @@ export async function prepareDevContainers(
   }
   const provider = editor.devContainers;
   if (!provider) return { nameConfig: false };
-  const file = nameConfigFile(context.globalStorageUri.fsPath, provider.extensionId, sb.containerName);
+  const files =
+    provider.style === 'artizo'
+      ? artizoConfigFiles(sb, folder)
+      : [
+          {
+            file: nameConfigFile(context.globalStorageUri.fsPath, provider.extensionId, sb.containerName),
+            data: nameConfig(sb, folder),
+          },
+        ];
   try {
-    await vscode.workspace.fs.createDirectory(vscode.Uri.file(path.dirname(file)));
-    await vscode.workspace.fs.writeFile(
-      vscode.Uri.file(file),
-      Buffer.from(JSON.stringify(nameConfig(sb), null, 2)),
-    );
-    log(`Wrote ${file}`);
+    for (const { file, data } of files) {
+      await vscode.workspace.fs.createDirectory(vscode.Uri.file(path.dirname(file)));
+      await vscode.workspace.fs.writeFile(vscode.Uri.file(file), Buffer.from(JSON.stringify(data, null, 2)));
+      log(`Wrote ${file}`);
+    }
     return { nameConfig: true };
   } catch (e) {
     log(
@@ -112,8 +125,9 @@ export async function openViaDevContainers(
   manager: SandboxManager,
   editor: EditorInfo,
   sb: Sandbox,
+  folder?: string,
 ): Promise<void> {
-  await prepareDevContainers(context, manager, editor, sb);
+  await prepareDevContainers(context, manager, editor, sb, undefined, folder);
   if (editor.devContainers?.style === 'artizo') {
     // shortcut: Artizo opens the first folder only (no .code-workspace), upgrade if multi-root attach is needed.
     await vscode.commands.executeCommand(editor.devContainers.attachCommand, sb.containerName, true);
@@ -121,7 +135,8 @@ export async function openViaDevContainers(
   }
   const authority = attachedContainerAuthority(sb.containerName);
   const shared = sb.config.mode === 'shared' || sb.config.folders.length > 1;
-  const target = shared ? workspaceFile(sb).path : (workspaceTargets(sb.config.folders)[0] ?? '/workspaces');
+  const target =
+    folder ?? (shared ? workspaceFile(sb).path : (workspaceTargets(sb.config.folders)[0] ?? '/workspaces'));
   const uri = vscode.Uri.parse(`vscode-remote://${authority}${target}`);
   await vscode.commands.executeCommand('vscode.openFolder', uri, { forceNewWindow: true });
 }

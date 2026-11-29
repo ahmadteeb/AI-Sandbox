@@ -4,6 +4,7 @@ import { enableBuiltIn, openInEditor } from '../editor/open';
 import type { SandboxManager } from '../sandbox/manager';
 import type { Sandbox } from '../sandbox/types';
 import { friendlyError } from './errors';
+import { addProject, newProject } from './projects';
 import type { AppState } from './state';
 import type { StatusBar } from './statusBar';
 import { openTerminal, registerTerminalProfile } from './terminal';
@@ -113,6 +114,24 @@ export function registerCommands(s: Services): void {
   );
 
   reg('aiSandbox.enableBuiltInConnection', async () => enableBuiltIn(s));
+  reg(
+    'aiSandbox.newProject',
+    withSandbox(async (sb) => {
+      const name = await newProject(sb);
+      if (name) await openInEditor(s, sb, name);
+    }),
+  );
+  reg(
+    'aiSandbox.addProject',
+    withSandbox(async (sb) => {
+      const name = await addProject(sb);
+      if (name) await openInEditor(s, sb, name);
+    }),
+  );
+  reg('aiSandbox.openProject', async (id: string, name: string) => {
+    const sb = await manager.get(id);
+    if (sb) await openInEditor(s, sb, name);
+  });
   reg(
     'aiSandbox.openInEditor',
     withSandbox((sb) => openInEditor(s, sb)),

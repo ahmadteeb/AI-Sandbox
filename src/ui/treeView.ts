@@ -1,13 +1,13 @@
 import * as vscode from 'vscode';
 import { findEntry } from '../catalog/catalog';
 import type { SandboxManager } from '../sandbox/manager';
-import { workspaceTargets } from '../sandbox/runArgs';
+import { listProjects } from '../sandbox/projects';
 import type { Sandbox, SandboxState } from '../sandbox/types';
 import type { AppState } from './state';
 
 export type Node =
   | { type: 'sandbox'; sandbox: Sandbox }
-  | { type: 'group'; sandbox: Sandbox; group: 'folders' | 'ports' | 'tools' }
+  | { type: 'group'; sandbox: Sandbox; group: 'projects' | 'ports' | 'tools' }
   | {
       type: 'leaf';
       label: string;
@@ -37,7 +37,7 @@ export function sandboxTooltip(s: Sandbox): vscode.MarkdownString {
   const tools = c.aiTools.map((t) => findEntry(t)?.name ?? t.id).join(', ') || '—';
   const md = new vscode.MarkdownString(undefined, true);
   md.appendMarkdown(`**$(shield) ${c.name}** — ${s.state}\n\n`);
-  md.appendMarkdown(`- **Folders:** ${c.folders.map((f) => `\`${f}\``).join(', ')}\n`);
+  md.appendMarkdown(`- **Projects folder:** ${c.folders.map((f) => `\`${f}\``).join(', ')}\n`);
   md.appendMarkdown(`- **Ubuntu:** ${c.ubuntu}\n`);
   md.appendMarkdown(`- **Toolchains:** ${c.toolchains.join(', ') || '—'}\n`);
   md.appendMarkdown(`- **AI tools:** ${tools}\n`);
@@ -83,7 +83,7 @@ export class SandboxTree implements vscode.TreeDataProvider<Node>, vscode.Dispos
       return list.map((sandbox) => ({ type: 'sandbox', sandbox }));
     }
     if (node.type === 'sandbox')
-      return (['folders', 'ports', 'tools'] as const).map((group) => ({
+      return (['projects', 'ports', 'tools'] as const).map((group) => ({
         type: 'group',
         sandbox: node.sandbox,
         group,
@@ -92,16 +92,24 @@ export class SandboxTree implements vscode.TreeDataProvider<Node>, vscode.Dispos
     return [];
   }
 
-  private groupChildren(s: Sandbox, group: 'folders' | 'ports' | 'tools'): Node[] {
-    if (group === 'folders') {
-      const targets = workspaceTargets(s.config.folders);
-      return s.config.folders.map((f, i) => ({
+  private groupChildren(s: Sandbox, group: 'projects' | 'ports' | 'tools'): Node[] {
+    if (group === 'projects') {
+      const projects = listProjects(s.config.folders[0] ?? '');
+      if (!projects.length)
+        return [
+          {
+            type: 'leaf',
+            label: 'No projects yet — create one',
+            icon: 'add',
+            command: { command: 'aiSandbox.newProject', title: 'New Project', arguments: [s.config.id] },
+          },
+        ];
+      return projects.map((name) => ({
         type: 'leaf',
-        label: basename(f),
-        description: targets[i],
+        label: name,
         icon: 'folder',
-        tooltip: `${f} → ${targets[i]}`,
-        command: { command: 'revealFileInOS', title: 'Reveal', arguments: [vscode.Uri.file(f)] },
+        tooltip: `Open ${name} in the editor`,
+        command: { command: 'aiSandbox.openProject', title: 'Open', arguments: [s.config.id, name] },
       }));
     }
     if (group === 'ports') {
@@ -143,8 +151,8 @@ export class SandboxTree implements vscode.TreeDataProvider<Node>, vscode.Dispos
       return item;
     }
     if (node.type === 'group') {
-      const labels = { folders: 'Folders', ports: 'Forwarded ports', tools: 'AI tools' };
-      const icons = { folders: 'folder-library', ports: 'plug', tools: 'sparkle' };
+      const labels = { projects: 'Projects', ports: 'Forwarded ports', tools: 'AI tools' };
+      const icons = { projects: 'folder-library', ports: 'plug', tools: 'sparkle' };
       const item = new vscode.TreeItem(labels[node.group], vscode.TreeItemCollapsibleState.Collapsed);
       item.id = `${node.sandbox.config.id}/${node.group}`;
       item.iconPath = new vscode.ThemeIcon(icons[node.group]);

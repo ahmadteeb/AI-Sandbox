@@ -86,7 +86,6 @@ function overview(d: DashboardData) {
         ['Container', h('span', { class: 'mono' }, d.containerName)],
         ['Image', h('span', { class: 'mono' }, d.image ?? '—')],
         ['Created', new Date(c.createdAt).toLocaleString()],
-        ['Layout', c.mode === 'shared' ? 'Shared workspace' : 'One sandbox per project'],
         ['Ubuntu', `${c.ubuntu} LTS`],
         ['Toolchains', c.toolchains.join(', ') || 'None'],
         ['Network', c.network === 'full' ? 'Full' : 'None (offline)'],
@@ -94,20 +93,38 @@ function overview(d: DashboardData) {
       ]),
     ),
     card(
-      'Folders',
+      'Projects',
+      d.projects.length
+        ? h(
+            'ul',
+            { class: 'list-plain', 'aria-label': 'Projects' },
+            d.projects.map((name) =>
+              h(
+                'li',
+                null,
+                icon('folder'),
+                h('strong', null, name),
+                h('span', { class: 'mono hint' }, `${targets[0] ?? '/workspaces'}/${name}`),
+                button('Open in editor', () => vs.post({ type: 'openProject', name }), {
+                  secondary: true,
+                  icon: 'remote',
+                  disabled: !!busy,
+                }),
+              ),
+            ),
+          )
+        : h('p', { class: 'hint' }, 'No projects yet.'),
       h(
-        'ul',
-        { class: 'list-plain' },
-        c.folders.map((f, i) =>
-          h(
-            'li',
-            null,
-            icon('folder'),
-            h('span', { class: 'mono' }, f),
-            icon('arrow-right'),
-            h('span', { class: 'mono' }, targets[i]),
-          ),
-        ),
+        'p',
+        { class: 'hint' },
+        h('span', { class: 'mono' }, c.folders[0] ?? ''),
+        ' on your machine is the sandbox’s projects folder.',
+      ),
+      h(
+        'div',
+        { class: 'actions' },
+        button('New project…', act('newProject'), { icon: 'add', disabled: !!busy }),
+        button('Add existing project…', act('addProject'), { secondary: true, icon: 'folder-opened' }),
       ),
     ),
     card(

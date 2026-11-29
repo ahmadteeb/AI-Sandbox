@@ -82,11 +82,10 @@ export const reviewStep: StepModule = {
       null,
       h('h1', { tabindex: '-1' }, 'Review'),
       changesEl,
-      section(ctx, 'Project', 1, [
+      section(ctx, 'Projects folder', 1, [
         ['Name', c.name],
-        ['Layout', c.mode === 'shared' ? 'Shared workspace' : 'One sandbox per project'],
         [
-          'Folders',
+          'Folder',
           h(
             'div',
             null,

@@ -1,4 +1,6 @@
-# Open the sandbox in your editor
+# Open a project in your editor
+
+A sandbox holds your projects. Use **New Project** (creates a folder) or **Add Existing Project** (copies a folder in), then **Open in Editor** and pick one.
 
 **Open in Editor** connects a new window *into* the container:
 
