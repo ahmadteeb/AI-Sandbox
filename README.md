@@ -20,8 +20,7 @@ Works in **VS Code** and its forks (**Cursor, Windsurf, VSCodium, Antigravity**,
 - **Curated AI tools catalog** (~20 extensions and CLI agents) plus **live search** of the Visual Studio
   Marketplace (VS Code) or Open VSX (forks). Nothing is preselected. Tools your editor can't install are marked.
 - **Open in Editor**: attaches a new window to the container through a Dev Containers–compatible extension, so
-  extensions install and run inside the sandbox. Without one, it falls back to **code-server** inside the
-  container (bound to `127.0.0.1`, random password).
+  extensions install and run inside the sandbox.
 - **Sandboxes view** in the activity bar: start, stop, restart, rebuild, duplicate, edit, show logs, delete.
 - **Sandbox Dashboard**: live CPU, memory and process usage, container logs, installed AI tools, and settings
   with a "rebuild required" flow.
@@ -59,7 +58,7 @@ configuration is stored in a container label.
 | **Windows** | Docker Desktop | Uses Docker Desktop directly. No WSL-specific setup is needed. |
 
 To open sandboxes in a full editor window, install a Dev Containers–compatible extension (for example
-*Dev Containers* in VS Code; Cursor ships its own). Without one, AI Sandbox uses code-server automatically.
+*Dev Containers* in VS Code; Cursor ships its own). Forks of VS Code need an Open VSX provider such as *Artizo Dev Containers* (`aergic.artizo-vscodium`); Microsoft's extension only works in Microsoft's VS Code. Without one, **Open in Editor** tells you what to install, and the sandbox terminal still works.
 
 ## Getting started
 
@@ -81,9 +80,7 @@ The **Get started with AI Sandbox** walkthrough (Help → Welcome) covers the sa
 | `aiSandbox.defaultResources` | `{ "cpus": 2, "memoryGb": 4, "pids": 512 }` | Default limits for new sandboxes. |
 | `aiSandbox.defaultNetwork` | `full` | `full` or `none`. |
 | `aiSandbox.dockerPath` | `docker` | Path to the docker CLI. |
-| `aiSandbox.openMode` | `auto` | `auto`, `devcontainers` or `code-server`. |
 | `aiSandbox.showUnsandboxedWarning` | `true` | Status bar warning when AI extensions run on the host. |
-| `aiSandbox.codeServer.openIn` | `external` | Open code-server in the `external` browser or the `simpleBrowser`. |
 
 ## FAQ
 
@@ -119,9 +116,7 @@ The security defaults above are always on and cannot be turned off in this versi
 ## Known limitations
 
 - No allowlist/egress proxy yet: network is either *Full* or *None*.
-- With *Network: None*, code-server mode can't be used (no published port). Use the sandbox terminal.
-- Dev Containers integration depends on the provider extension. Forks that use a different attach command than
-  `remote-containers.attachToRunningContainer` may need code-server mode.
+- Opening in the editor needs a Dev Containers–compatible extension that handles `attached-container` (see Requirements).
 - Changing a sandbox's configuration rebuilds the image and recreates the container (the home volume is kept).
   There is no `sudo` inside the sandbox, so system packages must be added under *Extra apt packages*.
 - The first build downloads Ubuntu packages and toolchains and can take several minutes.

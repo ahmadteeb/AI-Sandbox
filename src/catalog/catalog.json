@@ -7,10 +7,7 @@
     "category": "agents",
     "description": "Anthropic's agentic coding assistant in your editor.",
     "homepage": "https://claude.com/claude-code",
-    "registries": [
-      "marketplace",
-      "openvsx"
-    ]
+    "registries": ["marketplace", "openvsx"]
   },
   {
     "key": "openai-codex",
@@ -20,10 +17,7 @@
     "category": "agents",
     "description": "OpenAI's Codex coding agent for VS Code.",
     "homepage": "https://openai.com/codex",
-    "registries": [
-      "marketplace",
-      "openvsx"
-    ]
+    "registries": ["marketplace", "openvsx"]
   },
   {
     "key": "github-copilot",
@@ -33,9 +27,7 @@
     "category": "autocomplete",
     "description": "AI pair programmer with inline completions.",
     "homepage": "https://github.com/features/copilot",
-    "registries": [
-      "marketplace"
-    ]
+    "registries": ["marketplace"]
   },
   {
     "key": "github-copilot-chat",
@@ -45,9 +37,7 @@
     "category": "chat",
     "description": "Chat and agent mode for GitHub Copilot.",
     "homepage": "https://github.com/features/copilot",
-    "registries": [
-      "marketplace"
-    ]
+    "registries": ["marketplace"]
   },
   {
     "key": "gemini-code-assist",
@@ -57,10 +47,7 @@
     "category": "chat",
     "description": "Google's AI coding assistant powered by Gemini.",
     "homepage": "https://codeassist.google",
-    "registries": [
-      "marketplace",
-      "openvsx"
-    ]
+    "registries": ["marketplace", "openvsx"]
   },
   {
     "key": "cline",
@@ -70,10 +57,7 @@
     "category": "agents",
     "description": "Autonomous coding agent that edits files and runs commands.",
     "homepage": "https://cline.bot",
-    "registries": [
-      "marketplace",
-      "openvsx"
-    ]
+    "registries": ["marketplace", "openvsx"]
   },
   {
     "key": "roo-code",
@@ -83,10 +67,7 @@
     "category": "agents",
     "description": "A whole dev team of AI agents in your editor.",
     "homepage": "https://roocode.com",
-    "registries": [
-      "marketplace",
-      "openvsx"
-    ]
+    "registries": ["marketplace", "openvsx"]
   },
   {
     "key": "kilo-code",
@@ -96,10 +77,7 @@
     "category": "agents",
     "description": "Open-source AI coding agent.",
     "homepage": "https://kilocode.ai",
-    "registries": [
-      "marketplace",
-      "openvsx"
-    ]
+    "registries": ["marketplace", "openvsx"]
   },
   {
     "key": "continue",
@@ -109,10 +87,7 @@
     "category": "chat",
     "description": "Open-source assistant: chat, edit and autocomplete with any model.",
     "homepage": "https://continue.dev",
-    "registries": [
-      "marketplace",
-      "openvsx"
-    ]
+    "registries": ["marketplace", "openvsx"]
   },
   {
     "key": "amazon-q",
@@ -122,10 +97,7 @@
     "category": "chat",
     "description": "AWS generative AI assistant for software development.",
     "homepage": "https://aws.amazon.com/q/developer/",
-    "registries": [
-      "marketplace",
-      "openvsx"
-    ]
+    "registries": ["marketplace", "openvsx"]
   },
   {
     "key": "tabnine",
@@ -135,10 +107,7 @@
     "category": "autocomplete",
     "description": "AI code completions and chat.",
     "homepage": "https://www.tabnine.com",
-    "registries": [
-      "marketplace",
-      "openvsx"
-    ]
+    "registries": ["marketplace", "openvsx"]
   },
   {
     "key": "windsurf-codeium",
@@ -148,10 +117,7 @@
     "category": "autocomplete",
     "description": "Free AI autocomplete and chat by Codeium/Windsurf.",
     "homepage": "https://windsurf.com",
-    "registries": [
-      "marketplace",
-      "openvsx"
-    ]
+    "registries": ["marketplace", "openvsx"]
   },
   {
     "key": "cody",
@@ -161,10 +127,7 @@
     "category": "chat",
     "description": "AI assistant with codebase context from Sourcegraph.",
     "homepage": "https://sourcegraph.com/cody",
-    "registries": [
-      "marketplace",
-      "openvsx"
-    ]
+    "registries": ["marketplace", "openvsx"]
   },
   {
     "key": "qodo-gen",
@@ -174,10 +137,7 @@
     "category": "chat",
     "description": "AI code generation and test writing.",
     "homepage": "https://www.qodo.ai",
-    "registries": [
-      "marketplace",
-      "openvsx"
-    ]
+    "registries": ["marketplace", "openvsx"]
   },
   {
     "key": "augment",
@@ -187,10 +147,7 @@
     "category": "agents",
     "description": "AI coding agent with deep codebase context.",
     "homepage": "https://www.augmentcode.com",
-    "registries": [
-      "marketplace",
-      "openvsx"
-    ]
+    "registries": ["marketplace", "openvsx"]
   },
   {
     "key": "supermaven",
@@ -200,10 +157,7 @@
     "category": "autocomplete",
     "description": "Very fast AI code completion.",
     "homepage": "https://supermaven.com",
-    "registries": [
-      "marketplace",
-      "openvsx"
-    ]
+    "registries": ["marketplace", "openvsx"]
   },
   {
     "key": "blackbox",
@@ -213,89 +167,62 @@
     "category": "chat",
     "description": "AI coding assistant and code search.",
     "homepage": "https://www.blackbox.ai",
-    "registries": [
-      "marketplace"
-    ]
+    "registries": ["marketplace"]
   },
   {
     "key": "claude-code-cli",
     "name": "Claude Code CLI",
     "kind": "cli",
     "install": "npm install -g @anthropic-ai/claude-code",
-    "needs": [
-      "node"
-    ],
+    "needs": ["node"],
     "category": "cli",
     "description": "Claude Code in the terminal (`claude`).",
     "homepage": "https://claude.com/claude-code",
-    "registries": [
-      "marketplace",
-      "openvsx"
-    ]
+    "registries": ["marketplace", "openvsx"]
   },
   {
     "key": "codex-cli",
     "name": "Codex CLI",
     "kind": "cli",
     "install": "npm install -g @openai/codex",
-    "needs": [
-      "node"
-    ],
+    "needs": ["node"],
     "category": "cli",
     "description": "OpenAI's coding agent in the terminal (`codex`).",
     "homepage": "https://github.com/openai/codex",
-    "registries": [
-      "marketplace",
-      "openvsx"
-    ]
+    "registries": ["marketplace", "openvsx"]
   },
   {
     "key": "gemini-cli",
     "name": "Gemini CLI",
     "kind": "cli",
     "install": "npm install -g @google/gemini-cli",
-    "needs": [
-      "node"
-    ],
+    "needs": ["node"],
     "category": "cli",
     "description": "Google's Gemini agent in the terminal (`gemini`).",
     "homepage": "https://github.com/google-gemini/gemini-cli",
-    "registries": [
-      "marketplace",
-      "openvsx"
-    ]
+    "registries": ["marketplace", "openvsx"]
   },
   {
     "key": "aider",
     "name": "Aider",
     "kind": "cli",
     "install": "pipx install aider-chat",
-    "needs": [
-      "python"
-    ],
+    "needs": ["python"],
     "category": "cli",
     "description": "AI pair programming in your terminal (`aider`).",
     "homepage": "https://aider.chat",
-    "registries": [
-      "marketplace",
-      "openvsx"
-    ]
+    "registries": ["marketplace", "openvsx"]
   },
   {
     "key": "opencode",
     "name": "OpenCode",
     "kind": "cli",
     "install": "npm install -g opencode-ai",
-    "needs": [
-      "node"
-    ],
+    "needs": ["node"],
     "category": "cli",
     "description": "Open-source AI coding agent for the terminal (`opencode`).",
     "homepage": "https://opencode.ai",
-    "registries": [
-      "marketplace",
-      "openvsx"
-    ]
+    "registries": ["marketplace", "openvsx"]
   },
   {
     "key": "goose",
@@ -306,25 +233,17 @@
     "category": "cli",
     "description": "Block's open-source on-machine AI agent (`goose`).",
     "homepage": "https://github.com/aaif-goose/goose",
-    "registries": [
-      "marketplace",
-      "openvsx"
-    ]
+    "registries": ["marketplace", "openvsx"]
   },
   {
     "key": "copilot-cli",
     "name": "GitHub Copilot CLI",
     "kind": "cli",
     "install": "npm install -g @github/copilot",
-    "needs": [
-      "node"
-    ],
+    "needs": ["node"],
     "category": "cli",
     "description": "GitHub Copilot agent in the terminal (`copilot`).",
     "homepage": "https://github.com/features/copilot/cli",
-    "registries": [
-      "marketplace",
-      "openvsx"
-    ]
+    "registries": ["marketplace", "openvsx"]
   }
 ]

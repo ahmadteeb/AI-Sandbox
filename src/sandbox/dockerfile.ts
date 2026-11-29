@@ -11,7 +11,6 @@ export interface ImageOptions {
   aptPackages: string[];
   uid: number;
   gid: number;
-  codeServer: boolean;
 }
 
 export const BASE_PACKAGES = [
@@ -112,12 +111,6 @@ export function generateDockerfile(opts: ImageOptions): string {
   if (o.aptPackages.length) {
     L.push('', '# Extra apt packages');
     run(`${APT} ${o.aptPackages.join(' ')} && ${CLEAN}`);
-  }
-  if (o.codeServer) {
-    L.push('', `# code-server ${VERSIONS.codeServer} (editor fallback mode)`);
-    run(
-      `curl -fsSL https://code-server.dev/install.sh | sh -s -- --method=standalone --prefix=/usr/local --version ${VERSIONS.codeServer}`,
-    );
   }
 
   const path = [

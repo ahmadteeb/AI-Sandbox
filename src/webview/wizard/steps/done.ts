@@ -18,9 +18,7 @@ export const doneStep: StepModule = {
       h(
         'p',
         null,
-        ctx.s.init.editor.openMode === 'devcontainers'
-          ? 'Open it in a new window — AI extensions install inside the sandbox on first open. Sign in to your AI tools there; logins stay in the sandbox.'
-          : 'Open it with code-server in your browser, or use the sandbox terminal for CLI agents.',
+        'Open it in a new window — AI extensions install inside the sandbox on first open. Sign in to your AI tools there; logins stay in the sandbox.',
       ),
       h(
         'div',

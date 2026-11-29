@@ -3,7 +3,6 @@ import * as vscode from 'vscode';
 import { CATALOG } from '../../catalog/catalog';
 import { searchRegistry } from '../../catalog/registry';
 import { Cancelled } from '../../docker/cli';
-import { chooseOpenMode } from '../../editor/detect';
 import { openInEditor, prepareEditor } from '../../editor/open';
 import { configChanges } from '../../sandbox/diff';
 import { newConfig, suggestName, type BuildStep } from '../../sandbox/manager';
@@ -17,7 +16,7 @@ import type {
 } from '../../webview/shared/protocol';
 import type { Services } from '../commands';
 import { describeError, friendlyError } from '../errors';
-import { defaultNetwork, defaultResources, defaultUbuntu, openMode } from '../settings';
+import { defaultNetwork, defaultResources, defaultUbuntu } from '../settings';
 import { openTerminal } from '../terminal';
 import { DashboardPanel } from './dashboardPanel';
 import { Panel } from './panel';
@@ -98,7 +97,6 @@ export class WizardPanel {
         config.name = suggestName(o.folder, existing);
       }
     }
-    const mode = chooseOpenMode(state.editor, openMode());
     const hostCpus = docker.state === 'ready' ? docker.cpus : os.cpus().length;
     const hostMem = docker.state === 'ready' ? docker.memoryBytes : os.totalmem();
     this.init = {
@@ -107,8 +105,6 @@ export class WizardPanel {
         appName: state.editor.appName,
         registry: state.editor.registry,
         devContainers: state.editor.devContainers?.extensionId,
-        openMode: mode.mode,
-        reason: mode.reason,
       },
       host: { cpus: hostCpus, memoryGb: Math.max(1, Math.floor(hostMem / 1024 ** 3)) },
       config,
@@ -249,7 +245,7 @@ export class WizardPanel {
         : await manager.create(config, progress, cts.token);
       this.row('editor', 'running');
       try {
-        const detail = await prepareEditor(this.s, sb, (l) => this.log(l), cts.token);
+        const detail = await prepareEditor(this.s, sb, (l) => this.log(l));
         this.row('editor', detail.skipped ? 'skipped' : 'done', detail.message);
       } catch (e) {
         // The sandbox itself works; editor setup can be retried on open.

@@ -13,8 +13,6 @@ export interface EditorSummary {
   appName: string;
   registry: RegistryKind;
   devContainers?: string;
-  openMode: 'devcontainers' | 'code-server';
-  reason: string;
 }
 
 export interface WizardInit {

@@ -5,5 +5,4 @@ export const VERSIONS = {
   rust: '1.83.0',
   temurin: '21',
   dotnetChannel: '8.0',
-  codeServer: '4.96.4',
 } as const;

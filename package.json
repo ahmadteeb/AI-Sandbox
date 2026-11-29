@@ -438,34 +438,10 @@
           "description": "Path to the docker CLI.",
           "scope": "machine"
         },
-        "aiSandbox.openMode": {
-          "type": "string",
-          "enum": [
-            "auto",
-            "devcontainers",
-            "code-server"
-          ],
-          "enumDescriptions": [
-            "Use a Dev Containers extension when available, otherwise code-server",
-            "Always use the Dev Containers extension",
-            "Always use code-server inside the sandbox"
-          ],
-          "default": "auto",
-          "description": "How \"Open in Editor\" connects to a sandbox."
-        },
         "aiSandbox.showUnsandboxedWarning": {
           "type": "boolean",
           "default": true,
           "description": "Warn in the status bar when AI extensions run on the host."
-        },
-        "aiSandbox.codeServer.openIn": {
-          "type": "string",
-          "enum": [
-            "external",
-            "simpleBrowser"
-          ],
-          "default": "external",
-          "description": "Where to open code-server (fallback mode)."
         }
       }
     },

@@ -21,7 +21,6 @@ const manager = new SandboxManager({
   host: hostInfo(),
   homeDir: os.homedir(),
   resolveClis: () => [],
-  needsCodeServer: () => false,
 });
 
 describe.skipIf(!ready)('real docker sandbox', () => {

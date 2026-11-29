@@ -1,14 +1,12 @@
 import * as os from 'node:os';
 import * as vscode from 'vscode';
 import { CATALOG, findEntry } from '../../catalog/catalog';
-import { chooseOpenMode } from '../../editor/detect';
 import { openInEditor } from '../../editor/open';
 import type { Sandbox, SandboxConfig } from '../../sandbox/types';
 import type { DashboardToHost, HostToDashboard } from '../../webview/shared/protocol';
 import type { Services } from '../commands';
 import { rebuildWithProgress } from '../commands';
 import { friendlyError } from '../errors';
-import { openMode } from '../settings';
 import { openTerminal } from '../terminal';
 import { Panel } from './panel';
 import { WizardPanel } from './wizardPanel';
@@ -65,7 +63,6 @@ export class DashboardPanel {
       return;
     }
     const docker = this.s.state.docker;
-    const mode = chooseOpenMode(this.s.state.editor, openMode());
     const toolNames = Object.fromEntries(sb.config.aiTools.map((t) => [t.id, findEntry(t)?.name ?? t.id]));
     await this.panel.post({
       type: 'data',
@@ -76,7 +73,9 @@ export class DashboardPanel {
         image: sb.image,
         ports: sb.ports,
         error: sb.error,
-        editorMode: `${mode.mode === 'devcontainers' ? 'Dev Containers' : 'code-server'} — ${mode.reason}`,
+        editorMode: this.s.state.editor.devContainers
+          ? `Dev Containers (${this.s.state.editor.devContainers.extensionId})`
+          : 'No Dev Containers extension installed',
         toolNames,
         catalog: CATALOG,
         registry: this.s.state.editor.registry,

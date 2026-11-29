@@ -13,7 +13,6 @@ function manager(responder: Parameters<typeof fakeSpawn>[0]) {
     host,
     homeDir: '/home/u',
     resolveClis: (keys) => keys.map((key) => ({ key, install: `install ${key}` })),
-    needsCodeServer: () => false,
   });
   return { m, calls };
 }

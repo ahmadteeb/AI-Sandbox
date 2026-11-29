@@ -1,3 +1,4 @@
+import * as os from 'node:os';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import type { CancelToken } from '../docker/cli';
@@ -26,6 +27,16 @@ export function nameConfigFile(
     'nameConfigs',
     `${containerName}.json`,
   );
+}
+
+/** Artizo keys its attach config by container name, with non-alphanumerics replaced by "_" (Docker may report the name with a leading "/"). */
+export function artizoConfigFiles(sb: Sandbox) {
+  const dir = path.join(os.homedir(), '.config', 'artizo', 'attachConfigs');
+  const { workspaceFolder, remoteUser, extensions } = nameConfig(sb);
+  return [sb.containerName, `/${sb.containerName}`].map((n) => ({
+    file: path.join(dir, `${n.replace(/[^a-zA-Z0-9_-]/g, '_')}.json`),
+    data: { containerName: n.replace(/^\//, ''), workspaceFolder, remoteUser, extensions },
+  }));
 }
 
 export function extensionIds(sb: Sandbox): string[] {
@@ -103,6 +114,11 @@ export async function openViaDevContainers(
   sb: Sandbox,
 ): Promise<void> {
   await prepareDevContainers(context, manager, editor, sb);
+  if (editor.devContainers?.style === 'artizo') {
+    // shortcut: Artizo opens the first folder only (no .code-workspace), upgrade if multi-root attach is needed.
+    await vscode.commands.executeCommand(editor.devContainers.attachCommand, sb.containerName, true);
+    return;
+  }
   const authority = attachedContainerAuthority(sb.containerName);
   const shared = sb.config.mode === 'shared' || sb.config.folders.length > 1;
   const target = shared ? workspaceFile(sb).path : (workspaceTargets(sb.config.folders)[0] ?? '/workspaces');

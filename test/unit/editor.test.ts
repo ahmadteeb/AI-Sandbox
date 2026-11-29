@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  artizoConfigFiles,
   attachedContainerAuthority,
   nameConfig,
   nameConfigFile,
   workspaceFile,
 } from '../../src/editor/devcontainers';
 import {
-  chooseOpenMode,
   containerFromAuthority,
   detectEditor,
   editorKind,
@@ -85,7 +85,7 @@ describe('editor detection table', () => {
     expect(info.devContainers?.extensionId).toBe('aergic.artizo-vscodium');
   });
 
-  it('no provider → code-server; openMode setting respected', () => {
+  it('no provider in a fork → undefined; Microsoft VS Code with its extension → found', () => {
     const none = detectEditor({ appName: 'VSCodium', uriScheme: 'vscodium', extensions: [], commands: [] });
     const has = detectEditor({
       appName: 'Visual Studio Code',
@@ -94,13 +94,7 @@ describe('editor detection table', () => {
       commands: [ATTACH],
     });
     expect(none.devContainers).toBeUndefined();
-    expect(chooseOpenMode(none, 'auto').mode).toBe('code-server');
-    expect(chooseOpenMode(none, 'devcontainers')).toMatchObject({
-      mode: 'code-server',
-      reason: expect.stringMatching(/no Dev Containers/),
-    });
-    expect(chooseOpenMode(has, 'auto').mode).toBe('devcontainers');
-    expect(chooseOpenMode(has, 'code-server').mode).toBe('code-server');
+    expect(has.devContainers?.extensionId).toBe(MS);
   });
 });
 
@@ -136,6 +130,20 @@ describe('attach helpers', () => {
 
   it('nameConfig lists only extensions, as dev, first folder', () => {
     expect(nameConfig(sb(['/p/app']))).toEqual({
+      workspaceFolder: '/workspaces/app',
+      remoteUser: 'dev',
+      extensions: ['anthropic.claude-code'],
+    });
+  });
+
+  it('artizo attach config is keyed by container name, with and without the leading slash', () => {
+    const files = artizoConfigFiles(sb(['/p/app']));
+    expect(files.map((f) => f.file.split('/').pop())).toEqual([
+      'ai-sandbox-demo.json',
+      '_ai-sandbox-demo.json',
+    ]);
+    expect(files[0].data).toEqual({
+      containerName: 'ai-sandbox-demo',
       workspaceFolder: '/workspaces/app',
       remoteUser: 'dev',
       extensions: ['anthropic.claude-code'],

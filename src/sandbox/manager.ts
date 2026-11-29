@@ -24,11 +24,8 @@ export interface ManagerDeps {
   homeDir: string;
   /** Resolve CLI tool keys to install commands (from the catalog). */
   resolveClis(keys: string[]): CliInstall[];
-  /** Whether the image needs code-server (editor fallback mode). */
-  needsCodeServer(): boolean;
 }
 
-export const CODE_SERVER_PORT = 8080;
 export { slugify, suggestName, validateName } from './validate';
 
 export function newConfig(partial: Partial<SandboxConfig> = {}): SandboxConfig {
@@ -153,7 +150,6 @@ export class SandboxManager {
       aptPackages: [...c.extraAptPackages, ...clis.flatMap((x) => x.apt ?? [])],
       uid,
       gid,
-      codeServer: this.deps.needsCodeServer(),
     };
   }
 
@@ -168,15 +164,9 @@ export class SandboxManager {
   /** Preview of the `docker create` command (ports shown as same-number bindings). */
   createCommandPreview(c: SandboxConfig): string {
     return dockerCommandPreview(
-      { config: c, image: this.image(c), ports: this.portsFor(c).map((p) => ({ container: p, host: p })) },
+      { config: c, image: this.image(c), ports: c.ports.map((p) => ({ container: p, host: p })) },
       this.deps.cli.path,
     );
-  }
-
-  private portsFor(c: SandboxConfig): number[] {
-    const ports = [...c.ports];
-    if (this.deps.needsCodeServer() && !ports.includes(CODE_SERVER_PORT)) ports.push(CODE_SERVER_PORT);
-    return ports;
   }
 
   async list(): Promise<Sandbox[]> {
@@ -322,7 +312,7 @@ export class SandboxManager {
 
   private async resolvePorts(c: SandboxConfig): Promise<PortBinding[]> {
     const out: PortBinding[] = [];
-    for (const port of this.portsFor(c)) {
+    for (const port of c.ports) {
       const host = (await isPortFree(port)) ? port : await freePort();
       out.push({ container: port, host });
     }

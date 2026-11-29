@@ -10,12 +10,18 @@ export const DEV_CONTAINER_PROVIDERS: DevContainersProvider[] = [
   },
   { extensionId: 'anysphere.remote-containers', attachCommand: 'remote-containers.attachToRunningContainer' },
   // Open VSX provider for VSCodium/Code-OSS/Antigravity; resolves the `attached-container` authority.
-  { extensionId: 'aergic.artizo-vscodium', attachCommand: 'artizo.attachToRunningContainer' },
+  {
+    extensionId: 'aergic.artizo-vscodium',
+    attachCommand: 'artizo.attachToRunningContainer',
+    style: 'artizo',
+  },
 ];
 
 export interface DevContainersProvider {
   extensionId: string;
   attachCommand: string;
+  /** Artizo attaches via its own command + ~/.config/artizo/attachConfigs; Microsoft-style providers use an attach URI. */
+  style?: 'artizo';
 }
 
 /** Remote server folder in the container's home, per editor (used to install extensions after attach). */
@@ -75,28 +81,6 @@ export function detectEditor(env: EditorEnv): EditorInfo {
     devContainers: provider,
     serverDir: SERVER_DIRS[kind],
   };
-}
-
-export type OpenMode = 'auto' | 'devcontainers' | 'code-server';
-
-/** Which open mechanism to use, and why (shown to the user). */
-export function chooseOpenMode(
-  info: EditorInfo,
-  setting: OpenMode,
-): { mode: 'devcontainers' | 'code-server'; reason: string } {
-  if (setting === 'code-server')
-    return { mode: 'code-server', reason: 'the "aiSandbox.openMode" setting is "code-server"' };
-  if (info.devContainers)
-    return {
-      mode: 'devcontainers',
-      reason: `${info.devContainers.extensionId} was found${setting === 'devcontainers' ? ' (forced by setting)' : ''}`,
-    };
-  if (setting === 'devcontainers')
-    return {
-      mode: 'code-server',
-      reason: 'openMode is "devcontainers" but no Dev Containers extension is installed',
-    };
-  return { mode: 'code-server', reason: 'no Dev Containers–compatible extension is installed' };
 }
 
 /** Decode the container name from a `vscode-remote://attached-container+<hex json>` authority. */

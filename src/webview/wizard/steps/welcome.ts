@@ -41,7 +41,7 @@ function renderChecks(ctx: Ctx) {
   const editorDetail = `${editor.appName} · ${editor.registry === 'marketplace' ? 'Marketplace' : 'Open VSX'} · ${
     editor.devContainers
       ? 'Dev Containers found'
-      : 'Dev Containers not found → code-server fallback will be used'
+      : 'Dev Containers extension not found — install one to open sandboxes in the editor'
   }`;
   checksEl?.replaceChildren(
     checkList(

@@ -3,12 +3,11 @@ import * as vscode from 'vscode';
 import { resolveClis } from './catalog/catalog';
 import { DockerCli } from './docker/cli';
 import { hostInfo } from './docker/detect';
-import { chooseOpenMode } from './editor/detect';
 import { resumePendingInstalls } from './editor/devcontainers';
 import { SandboxManager } from './sandbox/manager';
 import { registerCommands } from './ui/commands';
 import { output } from './ui/errors';
-import { dockerPath, openMode } from './ui/settings';
+import { dockerPath } from './ui/settings';
 import { AppState } from './ui/state';
 import { currentSandboxName, StatusBar } from './ui/statusBar';
 import { SandboxTree } from './ui/treeView';
@@ -22,7 +21,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     host: hostInfo(),
     homeDir: os.homedir(),
     resolveClis,
-    needsCodeServer: () => chooseOpenMode(state.editor, openMode()).mode === 'code-server',
   });
   const tree = new SandboxTree(manager, state);
   const statusBar = new StatusBar(context);

@@ -17,7 +17,6 @@ const base: ImageOptions = {
   aptPackages: [],
   uid: 1000,
   gid: 1000,
-  codeServer: false,
 };
 const claude = { key: 'claude-code-cli', install: 'npm install -g @anthropic-ai/claude-code' };
 const aider = { key: 'aider', install: 'pipx install aider-chat' };
@@ -35,7 +34,6 @@ describe('dockerfile', () => {
       uid: 1234,
       gid: 1234,
     },
-    'code-server': { ...base, toolchains: ['go'], codeServer: true },
     'rust only': { ...base, toolchains: ['rust'] },
   };
   for (const [name, o] of Object.entries(configs))

@@ -23,7 +23,6 @@ suite('AI Sandbox smoke', () => {
 
   test('settings have defaults', () => {
     const cfg = vscode.workspace.getConfiguration('aiSandbox');
-    assert.strictEqual(cfg.get('openMode'), 'auto');
     assert.strictEqual(cfg.get('dockerPath'), 'docker');
     assert.strictEqual(cfg.get('showUnsandboxedWarning'), true);
   });

@@ -119,10 +119,7 @@ export const reviewStep: StepModule = {
         ['Limits', `${c.resources.cpus} CPU · ${c.resources.memoryGb} GB memory · ${c.resources.pids} PIDs`],
         ['Network', c.network === 'full' ? 'Full' : 'None (offline)'],
         ['Ports', c.ports.length ? c.ports.join(', ') : 'None'],
-        [
-          'Editor mode',
-          `${ctx.s.init.editor.openMode === 'devcontainers' ? 'Dev Containers' : 'code-server'} (${ctx.s.init.editor.reason})`,
-        ],
+        ['Editor', ctx.s.init.editor.devContainers ?? 'No Dev Containers extension installed'],
       ]),
       h(
         'vscode-collapsible',

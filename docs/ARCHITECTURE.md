@@ -22,7 +22,6 @@ flowchart TD
   wizard --> proto
   dash --> proto
   open --> dc[editor/devcontainers.ts]
-  open --> cs[editor/codeserver.ts]
   open --> edet[editor/detect.ts]
   state --> edet
   wizard --> reg[catalog/registry.ts<br/>Marketplace / Open VSX search]
@@ -31,7 +30,6 @@ flowchart TD
   tree --> mgr
   dash --> mgr
   dc --> mgr
-  cs --> mgr
   mgr --> dfile[sandbox/dockerfile.ts]
   mgr --> rargs[sandbox/runArgs.ts<br/>security defaults · assertSafe]
   mgr --> labels[sandbox/labels.ts]
@@ -61,7 +59,7 @@ sequenceDiagram
   M->>D: start ai-sandbox-<name>
   M-->>H: onStep / onLog
   H-->>W: buildRow / buildLog (buffered for replay)
-  H->>H: prepareEditor (nameConfigs file or code-server extensions)
+  H->>H: prepareEditor (nameConfigs file)
   H-->>W: buildResult
 ```
 
@@ -79,8 +77,6 @@ Marketplace, everything else → Open VSX), and the Dev Containers provider (kno
   `vscode-remote://attached-container+<hex({"containerName":"/ai-sandbox-<name>"})>/workspaces/<first>`. Shared
   mode opens `/home/dev/.ai-sandbox/<name>.code-workspace`. If the nameConfigs write fails, the extension ids are
   installed after attach through the remote server CLI.
-- **code-server**: start `code-server --bind-addr 0.0.0.0:8080 --auth password` inside the container (published on
-  `127.0.0.1:<port>`), password from SecretStorage, open externally or in Simple Browser.
 
 ## State and labels
 
@@ -114,5 +110,5 @@ runtime sockets. Unit tests and the real-Docker tests in `test/docker` check the
 | Command | What |
 |---|---|
 | `npm test` | vitest unit tests (fake `spawn`, fake `fetch`, `vscode` stub) |
-| `npm run test:docker` | real Docker: create a sandbox, check UID, dropped capabilities, no socket, mounts; code-server |
+| `npm run test:docker` | real Docker: create a sandbox, check UID, dropped capabilities, no socket, mounts |
 | `npm run test:e2e` | extension-host smoke test with `@vscode/test-electron` (skips without a display) |
