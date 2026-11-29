@@ -13,6 +13,8 @@ export interface EditorSummary {
   appName: string;
   registry: RegistryKind;
   devContainers?: string;
+  /** Our own remote resolver is active (forks that allow the `resolvers` API). */
+  builtIn: boolean;
 }
 
 export interface WizardInit {

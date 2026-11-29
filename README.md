@@ -68,22 +68,47 @@ configuration is stored in a container label.
 ## 🖼️ Feature Tour & Screenshots
 
 ### 🧙 1. Setup Wizard
-Choose the projects folder, Ubuntu version, toolchains, AI tools, resources and network in a guided wizard. The first
-step checks Docker and shows which editor and registry were detected.
+A guided wizard checks Docker, shows which editor and registry were detected, and asks for the **projects folder** the
+sandbox will see. Nothing else from your machine is mounted.
 
-![Setup wizard](media/screenshots/wizard-welcome.png)
+![Welcome step](media/screenshots/wizard-welcome.png)
 
----
-
-### 📝 2. Review the Generated Dockerfile and Command
-Before anything runs you can read the exact generated Dockerfile and the `docker create` command, and see every
-security guarantee that stays on.
-
-![Review step: generated Dockerfile and docker command](media/screenshots/wizard-review.png)
+![Projects folder step](media/screenshots/wizard-project.png)
 
 ---
 
-### 🏗️ 3. Build With Live Progress
+### 🧰 2. Environment and Toolchains
+Choose Ubuntu 24.04 or 22.04 and tick the toolchains to build in (Node.js, Python, Go, Rust, Java, .NET, PHP, Ruby,
+Flutter, build essentials). Add extra apt packages and environment variables. Nothing is preinstalled.
+
+![Environment step](media/screenshots/wizard-environment.png)
+
+---
+
+### 🤖 3. AI Tools
+Pick extensions and CLI agents from the curated catalog, or search the live registry. Nothing is selected by default, and
+tools your editor's registry doesn't have are marked and disabled. CLI agents add the runtime they need.
+
+![AI tools step](media/screenshots/wizard-tools.png)
+
+---
+
+### 🔒 4. Resources, Network and Docker Access
+Set CPU, memory and process limits, choose **Full**, **None** or **Host** network, forward ports, and decide whether the
+sandbox may use your host Docker. The security guarantees that stay on are listed on the same page.
+
+![Resources and security step](media/screenshots/wizard-resources.png)
+
+---
+
+### 📝 5. Review the Generated Dockerfile and Command
+Before anything runs you can read the exact generated Dockerfile and the `docker create` command.
+
+![Review step](media/screenshots/wizard-review.png)
+
+---
+
+### 🏗️ 6. Build With Live Progress
 Pull, build, create volume, create container, start and install editor extensions, each with a status and duration, a
 streamed log, **Cancel**, and **Retry / Copy log / Open issue** if something fails.
 
@@ -91,15 +116,20 @@ streamed log, **Cancel**, and **Retry / Copy log / Open issue** if something fai
 
 ---
 
-### 📊 4. Sandbox Dashboard
-Live CPU, memory and process usage, logs, installed AI tools and projects, with **New Project**, **Add Existing
-Project**, **Open in editor**, **Edit** and a settings tab for limits, network and ports.
+### 📊 7. Sandbox Dashboard
+Projects with **Open in editor**, **New project** and **Add existing project**, plus the container, image, toolchains,
+network and ports. The **Resources** tab shows live CPU, memory and process usage, and the **Settings** tab edits limits,
+network, ports and Docker access with a "rebuild required" flow.
 
-![Dashboard](media/screenshots/dashboard.png)
+![Dashboard overview](media/screenshots/dashboard-overview.png)
+
+![Dashboard resources](media/screenshots/dashboard-resources.png)
+
+![Dashboard settings](media/screenshots/dashboard-settings.png)
 
 ---
 
-### 🗂️ 5. Sidebar, Projects and Editing
+### 🗂️ 8. Sidebar, Projects and Editing
 The **Sandboxes** view in the activity bar lists each sandbox with its **Projects**, **Toolchains**, **Forwarded ports**
 and **AI tools**. Right-click a sandbox to start, stop, restart, rebuild, duplicate, show logs, delete, or edit
 toolchains, AI tools and ports without opening the wizard. Changes recreate the container (open editor windows

@@ -122,7 +122,12 @@ export const reviewStep: StepModule = {
         ...(c.network === 'host'
           ? []
           : ([['Ports', c.ports.length ? c.ports.join(', ') : 'None']] as [string, string][])),
-        ['Editor', ctx.s.init.editor.devContainers ?? 'No Dev Containers extension installed'],
+        [
+          'Editor connection',
+          ctx.s.init.editor.builtIn
+            ? 'Built-in connection'
+            : (ctx.s.init.editor.devContainers ?? 'Not set up yet — Open in Editor will offer to enable it'),
+        ],
       ]),
       h(
         'vscode-collapsible',

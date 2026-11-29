@@ -4,6 +4,7 @@ import { CATALOG } from '../../catalog/catalog';
 import { searchRegistry } from '../../catalog/registry';
 import { Cancelled } from '../../docker/cli';
 import { openInEditor, prepareEditor } from '../../editor/open';
+import { proposalEnabled } from '../../editor/resolver';
 import { configChanges } from '../../sandbox/diff';
 import { newConfig, suggestName, type BuildStep } from '../../sandbox/manager';
 import { validateFolder } from '../../sandbox/runArgs';
@@ -106,6 +107,7 @@ export class WizardPanel {
         appName: state.editor.appName,
         registry: state.editor.registry,
         devContainers: state.editor.devContainers?.extensionId,
+        builtIn: proposalEnabled.value,
       },
       host: { cpus: hostCpus, memoryGb: Math.max(1, Math.floor(hostMem / 1024 ** 3)) },
       config,
