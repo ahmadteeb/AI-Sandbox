@@ -79,7 +79,7 @@ export function registerCommands(s: Services): void {
       if (sb) await fn(sb);
     };
   const progress = (title: string, fn: () => Thenable<unknown>) =>
-    vscode.window.withProgress({ location: { viewId: 'aiSandbox.sandboxes' }, title }, fn);
+    vscode.window.withProgress({ location: vscode.ProgressLocation.Window, title }, fn);
 
   reg('aiSandbox.newSandbox', async (folder?: unknown) =>
     WizardPanel.show(s, { folder: folder instanceof vscode.Uri ? folder.fsPath : undefined }),

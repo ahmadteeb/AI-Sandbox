@@ -25,18 +25,29 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   });
   const tree = new SandboxTree(manager, state);
   const statusBar = new StatusBar(context);
-  const view = vscode.window.createTreeView('aiSandbox.sandboxes', {
-    treeDataProvider: tree,
-    showCollapseAll: true,
-  });
-  context.subscriptions.push(state, tree, statusBar, view, { dispose: () => manager.dispose() }, output());
+  context.subscriptions.push(state, tree, statusBar, { dispose: () => manager.dispose() }, output());
   context.subscriptions.push(
     vscode.commands.registerCommand('aiSandbox.showOutput', () => output().show()),
     vscode.extensions.onDidChange(() => void state.refreshEditor()),
   );
   const services = { context, manager, state, tree, statusBar, log: (l: string) => output().appendLine(l) };
-  registerResolver(services);
+  registerResolver(services); // first: it may be called while a window is still connecting
   registerCommands(services);
+  // During early activation (e.g. resolving a remote authority) the view is not registered yet; retry.
+  const createView = (attempt = 0): void => {
+    try {
+      context.subscriptions.push(
+        vscode.window.createTreeView('aiSandbox.sandboxes', {
+          treeDataProvider: tree,
+          showCollapseAll: true,
+        }),
+      );
+    } catch (e) {
+      if (attempt < 15) setTimeout(() => createView(attempt + 1), 1000);
+      else output().appendLine(`Could not create the Sandboxes view: ${String(e)}`);
+    }
+  };
+  createView();
 
   void state.refreshDocker().then((st) => {
     if (st.state !== 'ready') return;
