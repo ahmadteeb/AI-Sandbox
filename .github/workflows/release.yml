@@ -1,0 +1,45 @@
+name: Release
+
+# Push a tag like v1.0.0 (or v1.1.0-beta.1 for a pre-release) to build the VSIX and attach it to a GitHub release.
+# This never publishes to the Marketplace or Open VSX.
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+-*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # The tag is the source of truth for the version baked into the VSIX (package.json is not committed back).
+      - name: Set version from tag
+        run: npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --allow-same-version
+
+      - run: npm run check
+
+      - name: Package VSIX
+        run: npm run package
+
+      - name: Release notes from CHANGELOG
+        run: node scripts/release-notes.mjs "${GITHUB_REF_NAME#v}" > RELEASE_NOTES.md
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: '*.vsix'
+          body_path: RELEASE_NOTES.md
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          fail_on_unmatched_files: true

@@ -5,6 +5,7 @@ import { DockerCli } from './docker/cli';
 import { hostInfo } from './docker/detect';
 import { resumePendingInstalls } from './editor/devcontainers';
 import { registerResolver } from './editor/resolver';
+import { checkForUpdates, scheduleUpdateCheck } from './update';
 import { SandboxManager } from './sandbox/manager';
 import { registerCommands } from './ui/commands';
 import { output } from './ui/errors';
@@ -31,6 +32,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     vscode.extensions.onDidChange(() => void state.refreshEditor()),
   );
   const services = { context, manager, state, tree, statusBar, log: (l: string) => output().appendLine(l) };
+  scheduleUpdateCheck(context);
+  context.subscriptions.push(
+    vscode.commands.registerCommand('aiSandbox.checkForUpdates', () => checkForUpdates(context, true)),
+  );
   registerResolver(services); // first: it may be called while a window is still connecting
   registerCommands(services);
   // During early activation (e.g. resolving a remote authority) the view is not registered yet; retry.

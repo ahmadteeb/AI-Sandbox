@@ -85,6 +85,7 @@ The **Get started with AI Sandbox** walkthrough (Help → Welcome) covers the sa
 | `aiSandbox.defaultResources` | `{ "cpus": 2, "memoryGb": 4, "pids": 512 }` | Default limits for new sandboxes. |
 | `aiSandbox.defaultNetwork` | `full` | `full` or `none`. |
 | `aiSandbox.serverDownloadUrl` | _(empty)_ | Override the editor-server download URL for forks without one in `product.json`. |
+| `aiSandbox.checkForUpdates` | `true` | Daily check of GitHub releases for a newer version. |
 | `aiSandbox.dockerPath` | `docker` | Path to the docker CLI. |
 | `aiSandbox.showUnsandboxedWarning` | `true` | Status bar warning when AI extensions run on the host. |
 
@@ -135,6 +136,22 @@ The security defaults above are always on and cannot be turned off in this versi
 - Changing a sandbox's configuration rebuilds the image and recreates the container (the home volume is kept).
   There is no `sudo` inside the sandbox, so system packages must be added under *Extra apt packages*.
 - The first build downloads Ubuntu packages and toolchains and can take several minutes.
+
+## Releases and updates
+
+Pushing a tag builds the extension and attaches the `.vsix` to a GitHub release (`.github/workflows/release.yml`):
+
+```bash
+# add a "## 1.2.0" section to CHANGELOG.md first; it becomes the release notes
+git tag v1.2.0 && git push origin v1.2.0      # tags like v1.3.0-beta.1 become pre-releases
+```
+
+The tag sets the version inside the package, so you don't edit `package.json` for a release. The workflow only builds
+and uploads the VSIX; it never publishes to the Marketplace or Open VSX.
+
+**Updating:** once a day AI Sandbox asks GitHub whether a newer release exists and offers to open its download page
+(no data about you or your projects is sent; turn it off with `aiSandbox.checkForUpdates`, or run **AI Sandbox: Check for
+Updates**). Download the `.vsix` and use Extensions → … → Install from VSIX. Pre-releases are not offered.
 
 ## License
 

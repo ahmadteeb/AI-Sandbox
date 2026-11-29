@@ -248,6 +248,11 @@
         "title": "Edit AI Tools\u2026",
         "category": "AI Sandbox",
         "icon": "$(edit)"
+      },
+      {
+        "command": "aiSandbox.checkForUpdates",
+        "title": "Check for Updates",
+        "category": "AI Sandbox"
       }
     ],
     "menus": {
@@ -563,6 +568,11 @@
           "default": "",
           "markdownDescription": "Override the editor server download URL for editors whose `product.json` has no `serverDownloadUrlTemplate`. Placeholders: `${os}` `${arch}` (x64/arm64) `${commit}` `${version}` `${quality}`. Must be a `.tar.gz` of the remote server.",
           "scope": "machine"
+        },
+        "aiSandbox.checkForUpdates": {
+          "type": "boolean",
+          "default": true,
+          "description": "Once a day, ask GitHub whether a newer AI Sandbox release exists and offer to open its download page. No data about you or your projects is sent."
         }
       }
     },
