@@ -409,6 +409,14 @@ export class SandboxManager {
     };
   }
 
+  get dockerPath(): string {
+    return this.deps.cli.path;
+  }
+
+  async copyTo(id: string, hostPath: string, containerPath: string): Promise<void> {
+    await this.deps.cli.run(['cp', hostPath, `${await this.nameOf(id)}:${containerPath}`]);
+  }
+
   /** Run a command inside the sandbox as dev. */
   exec(
     id: string,

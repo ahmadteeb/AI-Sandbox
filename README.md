@@ -19,8 +19,10 @@ Works in **VS Code** and its forks (**Cursor, Windsurf, VSCodium, Antigravity**,
   the exact `docker create` command, then build with live progress and logs.
 - **Curated AI tools catalog** (~20 extensions and CLI agents) plus **live search** of the Visual Studio
   Marketplace (VS Code) or Open VSX (forks). Nothing is preselected. Tools your editor can't install are marked.
-- **Open in Editor**: attaches a new window to the container through a Dev Containers–compatible extension, so
-  extensions install and run inside the sandbox.
+- **Open in Editor**: opens a new window attached to the container, so extensions install and run inside the
+  sandbox. In VSCodium and other forks AI Sandbox connects by itself (no extra extension): it installs the
+  editor's own server into the sandbox and bridges to it. This needs a one-time `enable-proposed-api` entry in
+  `argv.json`, which the extension offers to add. In Microsoft VS Code it uses the Dev Containers extension.
 - **Sandboxes view** in the activity bar: start, stop, restart, rebuild, duplicate, edit, show logs, delete.
 - **Sandbox Dashboard**: live CPU, memory and process usage, container logs, installed AI tools, and settings
   with a "rebuild required" flow.
@@ -57,8 +59,10 @@ configuration is stored in a container label.
 | **macOS** | Docker Desktop, Colima or OrbStack | The `docker` CLI must be on your `PATH` (or set `aiSandbox.dockerPath`). |
 | **Windows** | Docker Desktop | Uses Docker Desktop directly. No WSL-specific setup is needed. |
 
-To open sandboxes in a full editor window, install a Dev Containers–compatible extension (for example
-*Dev Containers* in VS Code; Cursor ships its own). Forks of VS Code need an Open VSX provider such as *Artizo Dev Containers* (`aergic.artizo-vscodium`); Microsoft's extension only works in Microsoft's VS Code. Without one, **Open in Editor** tells you what to install, and the sandbox terminal still works.
+**VSCodium and other forks:** the first **Open in Editor** offers to add `ahmadteeb.ai-sandbox` to
+`enable-proposed-api` in your editor's `argv.json` (after you confirm; a `.ai-sandbox.bak` backup is made). Restart
+the editor once. The editor server is downloaded from the editor's own release channel (needs internet on the
+host, not in the sandbox). **Microsoft VS Code** can't use this path and needs the *Dev Containers* extension.
 
 ## Getting started
 
@@ -116,7 +120,8 @@ The security defaults above are always on and cannot be turned off in this versi
 ## Known limitations
 
 - No allowlist/egress proxy yet: network is either *Full* or *None*.
-- Opening in the editor needs a Dev Containers–compatible extension that handles `attached-container` (see Requirements).
+- The built-in connection uses a VS Code *proposed* API, so this extension can't be published to the Microsoft Marketplace (Open VSX is fine) and only runs in editors that publish a remote server (`serverDownloadUrlTemplate` in `product.json`, e.g. VSCodium).
+- Shared workspaces open as a multi-root workspace through the built-in connection.
 - Changing a sandbox's configuration rebuilds the image and recreates the container (the home volume is kept).
   There is no `sudo` inside the sandbox, so system packages must be added under *Extra apt packages*.
 - The first build downloads Ubuntu packages and toolchains and can take several minutes.

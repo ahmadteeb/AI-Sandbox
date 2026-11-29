@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { AI_EXTENSION_IDS } from '../catalog/catalog';
 import { containerFromAuthority, sandboxNameFromContainer } from '../editor/detect';
+import { nameFromAuthority } from '../editor/remoteServer';
 import { showUnsandboxedWarning } from './settings';
 
 const DISMISS_KEY = 'aiSandbox.unsandboxedWarningDismissed';
@@ -9,11 +10,14 @@ const DISMISS_KEY = 'aiSandbox.unsandboxedWarningDismissed';
 export function currentSandboxName(): string | undefined {
   if (process.env.AI_SANDBOX === '1' && process.env.AI_SANDBOX_NAME) return process.env.AI_SANDBOX_NAME;
   for (const f of vscode.workspace.workspaceFolders ?? []) {
-    const name = sandboxNameFromContainer(containerFromAuthority(f.uri.authority));
+    const name =
+      nameFromAuthority(f.uri.authority) ?? sandboxNameFromContainer(containerFromAuthority(f.uri.authority));
     if (name) return name;
   }
   const wf = vscode.workspace.workspaceFile;
-  return wf ? sandboxNameFromContainer(containerFromAuthority(wf.authority)) : undefined;
+  return wf
+    ? (nameFromAuthority(wf.authority) ?? sandboxNameFromContainer(containerFromAuthority(wf.authority)))
+    : undefined;
 }
 
 /** AI extensions from the catalog that are active on the host. */

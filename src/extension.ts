@@ -4,6 +4,7 @@ import { resolveClis } from './catalog/catalog';
 import { DockerCli } from './docker/cli';
 import { hostInfo } from './docker/detect';
 import { resumePendingInstalls } from './editor/devcontainers';
+import { registerResolver } from './editor/resolver';
 import { SandboxManager } from './sandbox/manager';
 import { registerCommands } from './ui/commands';
 import { output } from './ui/errors';
@@ -33,7 +34,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     vscode.commands.registerCommand('aiSandbox.showOutput', () => output().show()),
     vscode.extensions.onDidChange(() => void state.refreshEditor()),
   );
-  registerCommands({ context, manager, state, tree, statusBar });
+  const services = { context, manager, state, tree, statusBar, log: (l: string) => output().appendLine(l) };
+  registerResolver(services);
+  registerCommands(services);
 
   void state.refreshDocker().then((st) => {
     if (st.state !== 'ready') return;

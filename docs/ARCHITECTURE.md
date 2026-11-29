@@ -78,6 +78,17 @@ Marketplace, everything else → Open VSX), and the Dev Containers provider (kno
   mode opens `/home/dev/.ai-sandbox/<name>.code-workspace`. If the nameConfigs write fails, the extension ids are
   installed after attach through the remote server CLI.
 
+### Built-in remote resolver (forks)
+
+`editor/resolver.ts` registers a `resolvers` proposed-API authority resolver for `ai-sandbox+<name>` (needs the
+extension id in `argv.json` `enable-proposed-api`). On resolve, `editor/remoteServer.ts` downloads the editor's
+server (URL from `product.json` `serverDownloadUrlTemplate`, cached in globalStorage), copies it into
+`/home/dev/.ai-sandbox/server/<commit>` (home volume, so it survives rebuilds), installs the selected extensions,
+starts it as `dev` on the unix socket `/tmp/ai-sandbox.sock` with a token from `~/.ai-sandbox/server-token`, and
+opens a local `127.0.0.1` TCP proxy whose connections are piped through `docker exec -i … node -e <bridge>` to that
+socket. It returns `ResolvedAuthority('127.0.0.1', port, token)`. Works with `--network none` because no container
+port is published.
+
 ## State and labels
 
 Docker is the only persistent store. Every sandbox container has:

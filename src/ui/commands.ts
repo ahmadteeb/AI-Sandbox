@@ -17,6 +17,7 @@ export interface Services {
   state: AppState;
   tree: SandboxTree;
   statusBar: StatusBar;
+  log(line: string): void;
 }
 
 type Arg = Node | string | Sandbox | undefined;
