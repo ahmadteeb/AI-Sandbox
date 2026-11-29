@@ -62,7 +62,7 @@ configuration is stored in a container label.
 **VSCodium and other forks:** the first **Open in Editor** offers to add `ahmadteeb.ai-sandbox` to
 `enable-proposed-api` in your editor's `argv.json` (after you confirm; a `.ai-sandbox.bak` backup is made). Restart
 the editor once. The editor server is downloaded from the editor's own release channel (needs internet on the
-host, not in the sandbox). **Microsoft VS Code** can't use this path and needs the *Dev Containers* extension.
+host, not in the sandbox). If your fork's `product.json` has no `serverDownloadUrlTemplate`, set `aiSandbox.serverDownloadUrl` to its remote-server `.tar.gz` URL (placeholders `${os}` `${arch}` `${commit}` `${version}` `${quality}`). **Microsoft VS Code** can't use this path and needs the *Dev Containers* extension.
 
 ## Getting started
 
@@ -83,6 +83,7 @@ The **Get started with AI Sandbox** walkthrough (Help → Welcome) covers the sa
 | `aiSandbox.defaultUbuntu` | `24.04` | Ubuntu version preselected in the wizard (`24.04` or `22.04`). |
 | `aiSandbox.defaultResources` | `{ "cpus": 2, "memoryGb": 4, "pids": 512 }` | Default limits for new sandboxes. |
 | `aiSandbox.defaultNetwork` | `full` | `full` or `none`. |
+| `aiSandbox.serverDownloadUrl` | _(empty)_ | Override the editor-server download URL for forks without one in `product.json`. |
 | `aiSandbox.dockerPath` | `docker` | Path to the docker CLI. |
 | `aiSandbox.showUnsandboxedWarning` | `true` | Status bar warning when AI extensions run on the host. |
 

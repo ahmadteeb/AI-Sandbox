@@ -23,7 +23,12 @@ export async function openInEditor(s: Services, sb: Sandbox): Promise<void> {
   const editor = await s.state.refreshEditor();
   const builtIn = proposalEnabled.value;
   if (!builtIn && !editor.devContainers) return explainNoProvider(s, sb, editor.registry, editor.appName);
-  if (!builtIn && (await offerBuiltIn(s, editor.appName, editor.devContainers!.extensionId))) return;
+  if (
+    !builtIn &&
+    editor.registry === 'openvsx' &&
+    (await offerBuiltIn(s, editor.appName, editor.devContainers!.extensionId))
+  )
+    return;
   sb = await ensureRunning(s, sb);
   if (builtIn) {
     // Only writes the shared-mode workspace file; no provider config.
@@ -47,7 +52,7 @@ async function explainNoProvider(
   registry: 'marketplace' | 'openvsx',
   appName: string,
 ): Promise<void> {
-  const canEnable = !!product().serverDownloadUrlTemplate;
+  const canEnable = registry === 'openvsx' && !!product().serverDownloadUrlTemplate;
   const id = providerFor(registry);
   const enable = 'Enable built-in connection';
   const pick = await vscode.window.showWarningMessage(

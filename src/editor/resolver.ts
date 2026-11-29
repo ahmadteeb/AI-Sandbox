@@ -18,8 +18,12 @@ import {
 export const proposalEnabled = { value: false };
 const proxies = new Map<string, { port: number; dispose(): void }>();
 
-export const product = (): Product =>
-  JSON.parse(fs.readFileSync(path.join(vscode.env.appRoot, 'product.json'), 'utf8')) as Product;
+/** The editor's product.json; `aiSandbox.serverDownloadUrl` overrides the server download template (forks without one). */
+export const product = (): Product => {
+  const p = JSON.parse(fs.readFileSync(path.join(vscode.env.appRoot, 'product.json'), 'utf8')) as Product;
+  const override = vscode.workspace.getConfiguration('aiSandbox').get<string>('serverDownloadUrl');
+  return override ? { ...p, serverDownloadUrlTemplate: override } : p;
+};
 
 /** Register our own remote authority resolver. Throws inside VS Code unless `enable-proposed-api` lists this extension. */
 export function registerResolver(s: Services): void {
@@ -100,7 +104,8 @@ export async function enableProposal(extensionId: string): Promise<boolean> {
   );
   if (!ok) return false;
   const before = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
-  fs.copyFileSync(file, `${file}.ai-sandbox.bak`);
+  if (before) fs.copyFileSync(file, `${file}.ai-sandbox.bak`);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, addProposedApi(before, extensionId));
   return true;
 }

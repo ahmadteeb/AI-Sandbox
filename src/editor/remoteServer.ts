@@ -94,7 +94,8 @@ export async function ensureServer(
   await manager.exec(id, [
     'sh',
     '-c',
-    `rm -rf '${dir}' && mkdir -p '${dir}' && tar -xzf '${BASE}/server/server.tar.gz' -C '${dir}' && rm -f '${BASE}/server/server.tar.gz'`,
+    // Some editors wrap the archive in one top-level folder (e.g. vscode-server-linux-x64/); VSCodium's starts with "./".
+    `rm -rf '${dir}' && mkdir -p '${dir}' && first=$(tar -tzf '${BASE}/server/server.tar.gz' | head -n1) && case "$first" in ./|.) s=0;; *) s=1;; esac && tar -xzf '${BASE}/server/server.tar.gz' -C '${dir}' --strip-components=$s && rm -f '${BASE}/server/server.tar.gz'`,
   ]);
   if ((await manager.exec(id, ['test', '-x', bin], { allowFailure: true })).code !== 0)
     throw new Error(`Editor server was unpacked but ${bin} is missing.`);

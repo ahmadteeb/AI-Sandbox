@@ -1,4 +1,5 @@
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -57,5 +58,25 @@ describe.skipIf(!ready)('editor server in a sandbox (real docker)', () => {
       "ps -o user= -p $(pgrep -f '[-]-socket-path' | head -n1)",
     ]);
     expect(stdout.trim()).toBe('dev');
+  });
+
+  it('unpacks an archive wrapped in a top-level folder (Microsoft-style layout)', async () => {
+    const sb = (await manager.get(config.id))!;
+    const w = mkdtempSync(path.join(os.tmpdir(), 'ai-sandbox-wrap-'));
+    mkdirSync(path.join(w, 'vscode-server-linux-x64', 'bin'), { recursive: true });
+    writeFileSync(path.join(w, 'vscode-server-linux-x64', 'bin', 'fake-server'), '#!/bin/sh\nexit 0\n');
+    chmodSync(path.join(w, 'vscode-server-linux-x64', 'bin', 'fake-server'), 0o755);
+    execFileSync('tar', ['-czf', path.join(w, 'a.tgz'), '-C', w, 'vscode-server-linux-x64']);
+    const fake: Product = {
+      version: '1',
+      commit: 'wrapped',
+      serverApplicationName: 'fake-server',
+      serverDownloadUrlTemplate: 'http://x/${commit}',
+    };
+    const fetchFn = (async () =>
+      new Response(readFileSync(path.join(w, 'a.tgz')))) as unknown as typeof fetch;
+    const { bin } = await ensureServer(manager, sb, fake, path.join(w, 'cache'), () => {}, fetchFn);
+    expect((await manager.exec(config.id, ['test', '-x', bin], { allowFailure: true })).code).toBe(0);
+    rmSync(w, { recursive: true, force: true });
   });
 });

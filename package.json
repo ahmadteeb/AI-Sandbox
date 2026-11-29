@@ -448,6 +448,12 @@
           "type": "boolean",
           "default": true,
           "description": "Warn in the status bar when AI extensions run on the host."
+        },
+        "aiSandbox.serverDownloadUrl": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Override the editor server download URL for editors whose `product.json` has no `serverDownloadUrlTemplate`. Placeholders: `${os}` `${arch}` (x64/arm64) `${commit}` `${version}` `${quality}`. Must be a `.tar.gz` of the remote server.",
+          "scope": "machine"
         }
       }
     },
