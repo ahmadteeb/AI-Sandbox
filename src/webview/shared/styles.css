@@ -241,19 +241,12 @@ pre,
   background: var(--vscode-toolbar-hoverBackground);
 }
 
-/* Radio cards / segmented */
+/* Radio cards */
 .radio-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 8px;
   margin-bottom: 14px;
-}
-.radio-cards.segmented {
-  display: inline-flex;
-  gap: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
 }
 .radio-card {
   display: flex;
@@ -265,28 +258,12 @@ pre,
   border-radius: var(--radius);
   background: var(--card-bg);
 }
-.segmented .radio-card {
-  border: none;
-  border-radius: 0;
-  align-items: center;
-  padding: 6px 14px;
-}
-.segmented .radio-card + .radio-card {
-  border-left: 1px solid var(--border);
-}
-.segmented .radio-dot {
-  display: none;
-}
 .radio-card:hover {
   background: var(--vscode-list-hoverBackground);
 }
 .radio-card.selected {
   border-color: var(--accent);
   background: var(--vscode-list-inactiveSelectionBackground);
-}
-.segmented .radio-card.selected {
-  background: var(--vscode-button-background);
-  color: var(--vscode-button-foreground);
 }
 .radio-dot {
   width: 14px;

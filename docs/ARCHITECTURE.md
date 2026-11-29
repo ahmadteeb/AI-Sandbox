@@ -74,9 +74,8 @@ Marketplace, everything else → Open VSX), and the Dev Containers provider (kno
 
 - **Dev Containers**: write `<globalStorage>/<provider>/nameConfigs/ai-sandbox-<name>.json`
   (`workspaceFolder`, `remoteUser: dev`, `extensions`), then `vscode.openFolder` on
-  `vscode-remote://attached-container+<hex({"containerName":"/ai-sandbox-<name>"})>/workspaces/<first>`. Shared
-  mode opens `/home/dev/.ai-sandbox/<name>.code-workspace`. If the nameConfigs write fails, the extension ids are
-  installed after attach through the remote server CLI.
+  `vscode-remote://attached-container+<hex({"containerName":"/ai-sandbox-<name>"})>/workspaces/<folder>/<project>`.
+  If the nameConfigs write fails, the extension ids are installed after attach through the remote server CLI.
 
 ### Built-in remote resolver (forks)
 

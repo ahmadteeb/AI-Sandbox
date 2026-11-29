@@ -7,7 +7,6 @@ import { workspaceTargets } from '../sandbox/runArgs';
 import type { Sandbox } from '../sandbox/types';
 import type { EditorInfo } from './detect';
 
-export const WORKSPACE_DIR = '/home/dev/.ai-sandbox';
 const PENDING_KEY = 'aiSandbox.pendingExtensionInstalls';
 
 /** `attached-container+<hex of {"containerName":"/ai-sandbox-x"}>` */
@@ -56,35 +55,14 @@ export function nameConfig(sb: Sandbox, folder?: string) {
   };
 }
 
-export function workspaceFile(sb: Sandbox): { path: string; content: string } {
-  const folders = workspaceTargets(sb.config.folders).map((p) => ({ path: p }));
-  return {
-    path: `${WORKSPACE_DIR}/${sb.config.name}.code-workspace`,
-    content:
-      JSON.stringify(
-        { folders, settings: { 'window.title': `🛡 ${sb.config.name} — \${activeEditorShort}` } },
-        null,
-        2,
-      ) + '\n',
-  };
-}
-
-/** Write the nameConfigs file (and the shared-mode workspace file). Returns false when the path can't be written. */
+/** Write the Dev Containers per-container config. Returns false when the path can't be written. */
 export async function prepareDevContainers(
   context: vscode.ExtensionContext,
-  manager: SandboxManager,
   editor: EditorInfo,
   sb: Sandbox,
   log: (l: string) => void = () => {},
   folder?: string,
 ): Promise<{ nameConfig: boolean }> {
-  if (sb.config.mode === 'shared' || sb.config.folders.length > 1) {
-    const wf = workspaceFile(sb);
-    await manager.exec(sb.config.id, ['sh', '-c', `mkdir -p ${WORKSPACE_DIR} && cat > '${wf.path}'`], {
-      input: wf.content,
-    });
-    log(`Wrote workspace file ${wf.path}`);
-  }
   const provider = editor.devContainers;
   if (!provider) return { nameConfig: false };
   const files =
@@ -122,21 +100,17 @@ export async function rememberPendingInstall(context: vscode.ExtensionContext, s
 /** Open the sandbox in a new window via the Dev Containers attach URI. */
 export async function openViaDevContainers(
   context: vscode.ExtensionContext,
-  manager: SandboxManager,
   editor: EditorInfo,
   sb: Sandbox,
   folder?: string,
 ): Promise<void> {
-  await prepareDevContainers(context, manager, editor, sb, undefined, folder);
+  await prepareDevContainers(context, editor, sb, undefined, folder);
   if (editor.devContainers?.style === 'artizo') {
-    // shortcut: Artizo opens the first folder only (no .code-workspace), upgrade if multi-root attach is needed.
     await vscode.commands.executeCommand(editor.devContainers.attachCommand, sb.containerName, true);
     return;
   }
   const authority = attachedContainerAuthority(sb.containerName);
-  const shared = sb.config.mode === 'shared' || sb.config.folders.length > 1;
-  const target =
-    folder ?? (shared ? workspaceFile(sb).path : (workspaceTargets(sb.config.folders)[0] ?? '/workspaces'));
+  const target = folder ?? workspaceTargets(sb.config.folders)[0] ?? '/workspaces';
   const uri = vscode.Uri.parse(`vscode-remote://${authority}${target}`);
   await vscode.commands.executeCommand('vscode.openFolder', uri, { forceNewWindow: true });
 }

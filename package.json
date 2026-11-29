@@ -171,7 +171,7 @@
       },
       {
         "command": "aiSandbox.edit",
-        "title": "Edit\u2026",
+        "title": "Edit…",
         "category": "AI Sandbox",
         "icon": "$(edit)"
       },
@@ -195,7 +195,7 @@
       },
       {
         "command": "aiSandbox.delete",
-        "title": "Delete\u2026",
+        "title": "Delete…",
         "category": "AI Sandbox",
         "icon": "$(trash)"
       },
@@ -233,19 +233,19 @@
       },
       {
         "command": "aiSandbox.editPorts",
-        "title": "Edit Forwarded Ports\u2026",
+        "title": "Edit Forwarded Ports…",
         "category": "AI Sandbox",
         "icon": "$(edit)"
       },
       {
         "command": "aiSandbox.editToolchains",
-        "title": "Edit Toolchains\u2026",
+        "title": "Edit Toolchains…",
         "category": "AI Sandbox",
         "icon": "$(edit)"
       },
       {
         "command": "aiSandbox.editTools",
-        "title": "Edit AI Tools\u2026",
+        "title": "Edit AI Tools…",
         "category": "AI Sandbox",
         "icon": "$(edit)"
       },
@@ -668,7 +668,6 @@
     "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.2",
     "eslint": "^10.16.0",
-    "ovsx": "^1.4.0",
     "pngjs": "^7.0.0",
     "prettier": "^3.10.1",
     "typescript": "^5.9.3",

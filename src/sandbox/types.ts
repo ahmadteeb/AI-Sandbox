@@ -1,4 +1,3 @@
-export type SandboxMode = 'per-project' | 'shared';
 export type NetworkMode = 'full' | 'none' | 'host';
 export type UbuntuVersion = '24.04' | '22.04';
 export type Toolchain =
@@ -16,7 +15,6 @@ export const TOOLCHAINS: Toolchain[] = [
   'flutter',
   'build-essential',
 ];
-export const UBUNTU_VERSIONS: UbuntuVersion[] = ['24.04', '22.04'];
 
 /** id = publisher.name for extensions, catalog key for CLIs */
 export interface AiToolRef {
@@ -33,7 +31,6 @@ export interface Resources {
 export interface SandboxConfig {
   id: string;
   name: string;
-  mode: SandboxMode;
   folders: string[];
   ubuntu: UbuntuVersion;
   toolchains: Toolchain[];

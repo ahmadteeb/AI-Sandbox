@@ -117,16 +117,6 @@ export function radioCards<T extends string>(
   return group;
 }
 
-/** Segmented control (two or three mutually exclusive options). */
-export function segmented<T extends string>(
-  label: string,
-  options: { value: T; title: string; icon?: string }[],
-  value: T,
-  onChange: (v: T) => void,
-) {
-  return radioCards(label, options, value, onChange, 'segmented');
-}
-
 export interface ToggleItem {
   id: string;
   title: string;

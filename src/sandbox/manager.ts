@@ -12,7 +12,6 @@ import { containerName, DEFAULT_RESOURCES, volumeOf } from './types';
 import { ENV_NAME, validateName, validPort } from './validate';
 
 export type BuildStep = 'pull' | 'build' | 'volume' | 'container' | 'start';
-export const BUILD_STEPS: BuildStep[] = ['pull', 'build', 'volume', 'container', 'start'];
 
 export interface BuildProgress {
   onStep?(step: BuildStep, status: 'running' | 'done' | 'error' | 'skipped', detail?: string): void;
@@ -33,7 +32,6 @@ export function newConfig(partial: Partial<SandboxConfig> = {}): SandboxConfig {
   return {
     id: randomUUID(),
     name: '',
-    mode: 'per-project',
     folders: [],
     ubuntu: '24.04',
     toolchains: [],
@@ -60,8 +58,6 @@ export function validateConfig(
   const nameErr = validateName(c.name, existingNames);
   if (nameErr) errors.name = nameErr;
   if (!c.folders.length) errors.folders = 'Choose at least one folder.';
-  if (c.mode === 'per-project' && c.folders.length > 1)
-    errors.folders = 'Per-project sandboxes have exactly one folder.';
   for (const f of c.folders) {
     const e = validateFolder(f, homeDir, platform);
     if (e) errors.folders = `${f}: ${e}`;

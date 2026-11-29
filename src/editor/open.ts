@@ -37,7 +37,7 @@ export async function openInEditor(s: Services, sb: Sandbox, project?: string): 
   void vscode.window.showInformationMessage(
     `Opening "${name}" in a new window via ${editor.devContainers!.extensionId}. AI extensions install inside the sandbox.`,
   );
-  await openViaDevContainers(s.context, s.manager, editor, sb, folder);
+  await openViaDevContainers(s.context, editor, sb, folder);
 }
 
 async function explainNoProvider(
@@ -78,7 +78,7 @@ export async function prepareEditor(
       skipped: true,
       message: 'No Dev Containers extension installed — install one to open the sandbox',
     };
-  const r = await prepareDevContainers(s.context, s.manager, s.state.editor, sb, log);
+  const r = await prepareDevContainers(s.context, s.state.editor, sb, log);
   const n = extensionIds(sb).length;
   if (!n) return { skipped: true, message: 'No editor extensions selected' };
   return {

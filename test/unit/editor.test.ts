@@ -4,7 +4,6 @@ import {
   attachedContainerAuthority,
   nameConfig,
   nameConfigFile,
-  workspaceFile,
 } from '../../src/editor/devcontainers';
 import {
   containerFromAuthority,
@@ -99,11 +98,10 @@ describe('editor detection table', () => {
 });
 
 describe('attach helpers', () => {
-  const sb = (folders: string[], mode: 'per-project' | 'shared' = 'per-project'): Sandbox => ({
+  const sb = (folders: string[]): Sandbox => ({
     config: newConfig({
       name: 'demo',
       folders,
-      mode,
       aiTools: [
         { id: 'anthropic.claude-code', kind: 'extension' },
         { id: 'aider', kind: 'cli' },
@@ -148,11 +146,5 @@ describe('attach helpers', () => {
       remoteUser: 'dev',
       extensions: ['anthropic.claude-code'],
     });
-  });
-
-  it('shared-mode workspace file lists every folder and lives in the home volume', () => {
-    const wf = workspaceFile(sb(['/p/a', '/q/b'], 'shared'));
-    expect(wf.path).toBe('/home/dev/.ai-sandbox/demo.code-workspace');
-    expect(JSON.parse(wf.content).folders).toEqual([{ path: '/workspaces/a' }, { path: '/workspaces/b' }]);
   });
 });

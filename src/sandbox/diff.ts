@@ -9,7 +9,6 @@ export function configChanges(a: SandboxConfig, b: SandboxConfig): string[] {
     const sy = Array.isArray(y) ? list(y) : JSON.stringify(y);
     if (sx !== sy) out.push(`${label}: ${sx} → ${sy}`);
   };
-  cmp('Mode', a.mode, b.mode);
   cmp('Folders', a.folders, b.folders);
   cmp('Ubuntu', a.ubuntu, b.ubuntu);
   cmp('Toolchains', a.toolchains, b.toolchains);

@@ -137,7 +137,6 @@ describe('runArgs', () => {
   const cfg = newConfig({
     name: 'demo',
     folders: ['/home/u/projects/app', '/home/u/other/app'],
-    mode: 'shared',
     ports: [3000],
     env: { FOO: 'bar' },
   });
