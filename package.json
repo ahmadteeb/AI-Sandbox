@@ -232,10 +232,10 @@
         "category": "AI Sandbox"
       },
       {
-        "command": "aiSandbox.addPort",
-        "title": "Forward a Port\u2026",
+        "command": "aiSandbox.editPorts",
+        "title": "Edit Forwarded Ports\u2026",
         "category": "AI Sandbox",
-        "icon": "$(plug)"
+        "icon": "$(edit)"
       },
       {
         "command": "aiSandbox.editToolchains",
@@ -329,7 +329,7 @@
           "when": "false"
         },
         {
-          "command": "aiSandbox.addPort",
+          "command": "aiSandbox.editPorts",
           "when": "aiSandbox.dockerState == ready && aiSandbox.hasSandboxes"
         },
         {
@@ -443,7 +443,7 @@
           "group": "1_open@0.5"
         },
         {
-          "command": "aiSandbox.addPort",
+          "command": "aiSandbox.editPorts",
           "when": "view == aiSandbox.sandboxes && viewItem =~ /^sandbox\\./",
           "group": "3_config@1.5"
         },
@@ -466,6 +466,11 @@
           "command": "aiSandbox.editTools",
           "when": "view == aiSandbox.sandboxes && viewItem =~ /^sandbox\\./",
           "group": "3_config@1.7"
+        },
+        {
+          "command": "aiSandbox.editPorts",
+          "when": "view == aiSandbox.sandboxes && viewItem == group.ports",
+          "group": "inline@1"
         }
       ],
       "view/title": [

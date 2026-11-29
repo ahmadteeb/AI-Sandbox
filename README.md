@@ -98,7 +98,7 @@ In the sandbox's home volume (`ai-sandbox-<name>-home`). They survive rebuilds a
 choose **Delete + home volume**.
 
 **Can I change a sandbox later?**
-Yes, everything: name, projects folder, Ubuntu version, toolchains, AI tools, extra apt packages, environment variables, limits, network and ports. Use **Edit** (dashboard or sandbox menu) for the full wizard, or the quick pickers **Edit Toolchains…**, **Edit AI Tools…** and **Forward a Port…**. The **Toolchains** group in the sidebar shows what is installed. Changes recreate the container (open editor windows reconnect); your projects, logins and home volume are kept.
+Yes, everything: name, projects folder, Ubuntu version, toolchains, AI tools, extra apt packages, environment variables, limits, network and ports. Use **Edit** (dashboard or sandbox menu) for the full wizard, or the quick pickers **Edit Toolchains…**, **Edit AI Tools…** and **Edit Forwarded Ports…**. The **Toolchains** group in the sidebar shows what is installed. Changes recreate the container (open editor windows reconnect); your projects, logins and home volume are kept.
 
 **Can I install more tools later?**
 Yes. Inside the sandbox, `npm i -g`, `pipx install` and `cargo install` work without root. For system packages,

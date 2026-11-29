@@ -140,7 +140,19 @@ export class SandboxTree implements vscode.TreeDataProvider<Node>, vscode.Dispos
         return [{ type: 'leaf', label: 'Host network — all ports shared', icon: 'globe' }];
       if (s.config.network === 'none')
         return [{ type: 'leaf', label: 'Network disabled', icon: 'circle-slash' }];
-      if (!s.ports.length) return [{ type: 'leaf', label: 'No forwarded ports', icon: 'info' }];
+      if (!s.ports.length)
+        return [
+          {
+            type: 'leaf',
+            label: 'No forwarded ports — click to add',
+            icon: 'add',
+            command: {
+              command: 'aiSandbox.editPorts',
+              title: 'Edit Forwarded Ports',
+              arguments: [s.config.id],
+            },
+          },
+        ];
       return s.ports.map((p) => ({
         type: 'leaf',
         label: `${p.container}`,
