@@ -86,11 +86,13 @@ export class SandboxTree implements vscode.TreeDataProvider<Node>, vscode.Dispos
       return list.map((sandbox) => ({ type: 'sandbox', sandbox }));
     }
     if (node.type === 'sandbox')
-      return (['projects', 'toolchains', 'ports', 'tools'] as const).map((group) => ({
-        type: 'group',
-        sandbox: node.sandbox,
-        group,
-      }));
+      return (['projects', 'toolchains', 'ports', 'tools'] as const)
+        .filter((group) => !(group === 'ports' && node.sandbox.config.network === 'host'))
+        .map((group) => ({
+          type: 'group',
+          sandbox: node.sandbox,
+          group,
+        }));
     if (node.type === 'group') return this.groupChildren(node.sandbox, node.group);
     return [];
   }

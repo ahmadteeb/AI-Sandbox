@@ -119,7 +119,9 @@ export const reviewStep: StepModule = {
         ['Limits', `${c.resources.cpus} CPU · ${c.resources.memoryGb} GB memory · ${c.resources.pids} PIDs`],
         ['Network', NETWORK_LABEL[c.network]],
         ['Docker access', c.dockerAccess ? 'ON — host Docker is reachable' : 'Off'],
-        ['Ports', c.ports.length ? c.ports.join(', ') : 'None'],
+        ...(c.network === 'host'
+          ? []
+          : ([['Ports', c.ports.length ? c.ports.join(', ') : 'None']] as [string, string][])),
         ['Editor', ctx.s.init.editor.devContainers ?? 'No Dev Containers extension installed'],
       ]),
       h(

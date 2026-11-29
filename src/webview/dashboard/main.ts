@@ -360,6 +360,13 @@ function settings(d: DashboardData) {
     if (bad === undefined) draft!.ports = [...new Set(ports)].sort((a, b) => a - b);
     dirty();
   });
+  const portsField = h(
+    'div',
+    { class: 'field', hidden: d.config.network === 'host' },
+    h('label', null, 'Forwarded ports'),
+    portsInput,
+    portsErr,
+  );
   const df = codeBlock(d.dockerfile, (t) => vs.post({ type: 'copy', text: t }), 'Dockerfile');
   const dockerBanner = h(
     'div',
@@ -425,10 +432,11 @@ function settings(d: DashboardData) {
         d.config.network,
         (v) => {
           draft!.network = v;
+          portsField.hidden = v === 'host';
           dirty();
         },
       ),
-      h('div', { class: 'field' }, h('label', null, 'Forwarded ports'), portsInput, portsErr),
+      portsField,
     ),
     card(
       'Docker access',

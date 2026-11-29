@@ -105,6 +105,8 @@ export const resourcesStep: StepModule = {
     const c = ctx.s.config;
     const { cpus, memoryGb } = ctx.s.init.host;
     portsEl = h('div');
+    const portsCard = card('Forwarded ports', portsEl);
+    portsCard.hidden = c.network === 'host';
     const warnText = h('span');
     const warn = h(
       'div',
@@ -192,6 +194,7 @@ export const resourcesStep: StepModule = {
           (v) => {
             c.network = v;
             setWarn(v);
+            portsCard.hidden = v === 'host'; // the sandbox already shares the host's ports
             renderPorts(ctx);
             ctx.update();
           },
@@ -230,7 +233,7 @@ export const resourcesStep: StepModule = {
         ),
         dockerWarn,
       ),
-      card('Forwarded ports', portsEl),
+      portsCard,
       card(
         'Always on',
         h(
