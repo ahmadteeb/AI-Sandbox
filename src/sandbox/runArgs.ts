@@ -72,16 +72,18 @@ export function createArgs({ config, image, ports }: RunArgsInput): string[] {
     args.push('--mount', `type=bind,src=${c.folders[i]},dst=${dst}`),
   );
   if (c.network === 'none') args.push('--network=none');
+  else if (c.network === 'host')
+    args.push('--network=host'); // opt-in; no -p needed, the sandbox shares the host's ports
   else for (const p of ports) args.push('-p', `127.0.0.1:${p.host}:${p.container}`);
   const env: Record<string, string> = { ...c.env, AI_SANDBOX: '1', AI_SANDBOX_NAME: c.name };
   for (const k of Object.keys(env).sort()) args.push('-e', `${k}=${env[k]}`);
   args.push('-w', workspaceTargets(c.folders)[0] ?? '/workspaces', image);
-  assertSafe(args);
+  assertSafe(args, { allowHostNetwork: c.network === 'host' });
   return args;
 }
 
 /** Last line of defence: refuse args that would weaken isolation. */
-export function assertSafe(args: string[]): void {
+export function assertSafe(args: string[], opts: { allowHostNetwork?: boolean } = {}): void {
   const joined = args.join(' ');
   const bad = [
     /--privileged/,
@@ -90,7 +92,7 @@ export function assertSafe(args: string[]): void {
     /--pid[= ]host/,
     /--ipc[= ]host/,
     /--userns[= ]host/,
-    /--network[= ]host/,
+    ...(opts.allowHostNetwork ? [] : [/--network[= ]host/]),
     /seccomp[=:]unconfined/,
     /apparmor[=:]unconfined/,
     /--device/,

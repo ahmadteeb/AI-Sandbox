@@ -65,6 +65,7 @@ export function validateConfig(
     const e = validateFolder(f, homeDir, platform);
     if (e) errors.folders = `${f}: ${e}`;
   }
+  if (!['full', 'none', 'host'].includes(c.network)) errors.network = `Unknown network mode "${c.network}".`;
   if (!(c.resources.cpus > 0)) errors.cpus = 'CPUs must be > 0.';
   if (!(c.resources.memoryGb >= 1)) errors.memoryGb = 'Memory must be at least 1 GB.';
   if (!(c.resources.pids >= 64)) errors.pids = 'PIDs limit must be at least 64.';
@@ -320,7 +321,7 @@ export class SandboxManager {
   }
 
   private async createContainer(c: SandboxConfig): Promise<void> {
-    const ports = c.network === 'none' ? [] : await this.resolvePorts(c);
+    const ports = c.network === 'full' ? await this.resolvePorts(c) : []; // none/host publish nothing
     await this.deps.cli.run(createArgs({ config: c, image: this.image(c), ports }));
   }
 

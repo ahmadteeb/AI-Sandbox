@@ -42,7 +42,7 @@ Works in **VS Code** and its forks (**Cursor, Windsurf, VSCodium, Antigravity**,
 | **User** | Everything runs as the non-root user `dev` (your UID/GID on Linux, so file ownership stays correct). There is no `sudo`. |
 | **Privileges** | `--cap-drop=ALL`, `--security-opt=no-new-privileges`, never `--privileged`, no host PID/IPC/network namespaces, no devices. |
 | **Resources** | CPU, memory and process (PIDs) limits on every sandbox (defaults: 2 CPUs, 4 GB, 512). |
-| **Network** | *Full* (default) or *None* (`--network none`). Forwarded ports bind to `127.0.0.1` only. |
+| **Network** | *Full* (default), *None* (`--network none`), or opt-in *Host network* (`--network host`, no ports to open, but the sandbox can reach services on your localhost and what it listens on is reachable from your network; on Docker Desktop this is Docker's VM). Forwarded ports bind to `127.0.0.1` only. |
 | **Logins** | A named volume `ai-sandbox-<name>-home` is mounted at `/home/dev`. Tokens and history stay there. |
 | **Image** | Generated from a deterministic Dockerfile (Ubuntu + the toolchains you picked) and built locally. No build context is sent, so no host files reach the daemon. |
 
@@ -96,6 +96,9 @@ project. AI Sandbox protects **everything else** on your machine.
 **Where are my AI logins stored?**
 In the sandbox's home volume (`ai-sandbox-<name>-home`). They survive rebuilds and are deleted only when you
 choose **Delete + home volume**.
+
+**Can I change a sandbox later (ports, tools, network)?**
+Yes: **Edit** on the dashboard or in the sandbox menu, or **Forward a Port…** for a quick port. Changes recreate the container (open editor windows reconnect); your projects, logins and home volume are kept.
 
 **Can I install more tools later?**
 Yes. Inside the sandbox, `npm i -g`, `pipx install` and `cargo install` work without root. For system packages,

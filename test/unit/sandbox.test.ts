@@ -157,6 +157,21 @@ describe('runArgs', () => {
     expect(none).not.toContain('-p');
   });
 
+  it('host network is opt-in: no -p, still locked down, and only allowed when requested', () => {
+    const host = createArgs({
+      config: { ...cfg, network: 'host' },
+      image: 'img',
+      ports: [{ container: 3000, host: 3000 }],
+    });
+    expect(host).toContain('--network=host');
+    expect(host).not.toContain('-p');
+    for (const keep of ['--cap-drop=ALL', '--security-opt=no-new-privileges', '--user'])
+      expect(host).toContain(keep);
+    expect(args).not.toContain('--network=host');
+    expect(() => assertSafe([...host])).toThrow(); // not allowed unless the config asked for it
+    expect(() => assertSafe([...host], { allowHostNetwork: true })).not.toThrow();
+  });
+
   it('assertSafe rejects dangerous args', () => {
     const ok = ['--cap-drop=ALL', '--security-opt=no-new-privileges'];
     expect(() => assertSafe([...ok, '--privileged'])).toThrow();

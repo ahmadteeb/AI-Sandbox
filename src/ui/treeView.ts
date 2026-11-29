@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { findEntry } from '../catalog/catalog';
 import type { SandboxManager } from '../sandbox/manager';
 import { listProjects } from '../sandbox/projects';
+import { NETWORK_LABEL } from '../sandbox/validate';
 import type { Sandbox, SandboxState } from '../sandbox/types';
 import type { AppState } from './state';
 
@@ -41,7 +42,7 @@ export function sandboxTooltip(s: Sandbox): vscode.MarkdownString {
   md.appendMarkdown(`- **Ubuntu:** ${c.ubuntu}\n`);
   md.appendMarkdown(`- **Toolchains:** ${c.toolchains.join(', ') || '—'}\n`);
   md.appendMarkdown(`- **AI tools:** ${tools}\n`);
-  md.appendMarkdown(`- **Network:** ${c.network === 'full' ? 'Full' : 'None (offline)'}\n`);
+  md.appendMarkdown(`- **Network:** ${NETWORK_LABEL[c.network]}\n`);
   md.appendMarkdown(
     `- **Limits:** ${c.resources.cpus} CPU · ${c.resources.memoryGb} GB · ${c.resources.pids} PIDs\n`,
   );
@@ -113,6 +114,8 @@ export class SandboxTree implements vscode.TreeDataProvider<Node>, vscode.Dispos
       }));
     }
     if (group === 'ports') {
+      if (s.config.network === 'host')
+        return [{ type: 'leaf', label: 'Host network — all ports shared', icon: 'globe' }];
       if (s.config.network === 'none')
         return [{ type: 'leaf', label: 'Network disabled', icon: 'circle-slash' }];
       if (!s.ports.length) return [{ type: 'leaf', label: 'No forwarded ports', icon: 'info' }];

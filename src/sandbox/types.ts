@@ -1,5 +1,5 @@
 export type SandboxMode = 'per-project' | 'shared';
-export type NetworkMode = 'full' | 'none';
+export type NetworkMode = 'full' | 'none' | 'host';
 export type UbuntuVersion = '24.04' | '22.04';
 export type Toolchain =
   'node' | 'python' | 'go' | 'rust' | 'java' | 'dotnet' | 'php' | 'ruby' | 'build-essential';

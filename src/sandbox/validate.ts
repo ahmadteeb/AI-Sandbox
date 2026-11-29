@@ -44,6 +44,8 @@ export function validPort(p: number): boolean {
   return Number.isInteger(p) && p >= 1 && p <= 65535;
 }
 
+export const NETWORK_LABEL = { full: 'Full', none: 'None (offline)', host: 'Host network' } as const;
+
 export const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 /** Map each host folder to a unique /workspaces/<name>. */

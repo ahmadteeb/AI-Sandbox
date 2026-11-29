@@ -3,13 +3,18 @@ import { button, card, radioCards, sliderNumber } from '../../shared/components'
 import { h, icon, id } from '../../shared/dom';
 import type { Ctx, StepModule } from '../context';
 
+export const NETWORK_WARNING = {
+  none: "AI tools that call cloud APIs won't work without network access.",
+  host: 'The sandbox shares your machine’s network: it can reach services on your localhost, and anything it listens on is reachable from your network. On Docker Desktop (macOS/Windows) this is Docker’s VM, not your machine.',
+} as const;
+
 export const SECURITY_GUARANTEES = [
   'Runs as non-root user "dev" — no sudo',
   'All Linux capabilities dropped (--cap-drop=ALL)',
   'no-new-privileges; never --privileged',
   'Docker socket, ~/.ssh, ~/.aws, ~/.gnupg, ~/.config, ~/.gitconfig and your home folder are never mounted',
   'Only the chosen project folder(s) are mounted under /workspaces',
-  'Published ports bind to 127.0.0.1 only',
+  'Published ports bind to 127.0.0.1 only (unless you choose the host network)',
   'CPU, memory and process limits enforced',
 ];
 
@@ -43,9 +48,17 @@ function renderPorts(ctx: Ctx) {
       add();
     }
   });
-  const disabled = c.network === 'none';
+  const disabled = c.network !== 'full';
   portsEl?.replaceChildren(
-    disabled ? h('p', { class: 'hint' }, 'Port forwarding is unavailable when the network is disabled.') : '',
+    disabled
+      ? h(
+          'p',
+          { class: 'hint' },
+          c.network === 'host'
+            ? 'Not needed with the host network: anything listening in the sandbox is already on your machine’s ports.'
+            : 'Port forwarding is unavailable when the network is disabled.',
+        )
+      : '',
     h(
       'ul',
       { class: 'list-plain', 'aria-label': 'Forwarded ports' },
@@ -92,12 +105,12 @@ export const resourcesStep: StepModule = {
     const c = ctx.s.config;
     const { cpus, memoryGb } = ctx.s.init.host;
     portsEl = h('div');
-    const warn = h(
-      'div',
-      { class: 'banner', role: 'status', hidden: c.network !== 'none' },
-      icon('warning'),
-      "AI tools that call cloud APIs won't work without network access.",
-    );
+    const warn = h('div', { class: 'banner', role: 'status', hidden: c.network === 'full' }, icon('warning'));
+    const setWarn = (n: string) => {
+      warn.hidden = n === 'full';
+      warn.lastChild!.textContent = NETWORK_WARNING[n as 'none' | 'host'] ?? '';
+    };
+    setWarn(c.network);
     const el = h(
       'div',
       null,
@@ -156,11 +169,17 @@ export const resourcesStep: StepModule = {
               description: 'Completely offline (--network none).',
               icon: 'circle-slash',
             },
+            {
+              value: 'host',
+              title: 'Host network',
+              description: 'Shares your machine’s network; no ports to open. Less isolated.',
+              icon: 'broadcast',
+            },
           ],
           c.network,
           (v) => {
             c.network = v;
-            warn.hidden = v !== 'none';
+            setWarn(v);
             renderPorts(ctx);
             ctx.update();
           },

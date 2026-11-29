@@ -230,6 +230,12 @@
         "command": "aiSandbox.openProject",
         "title": "Open Project",
         "category": "AI Sandbox"
+      },
+      {
+        "command": "aiSandbox.addPort",
+        "title": "Forward a Port\u2026",
+        "category": "AI Sandbox",
+        "icon": "$(plug)"
       }
     ],
     "menus": {
@@ -309,6 +315,10 @@
         {
           "command": "aiSandbox.openProject",
           "when": "false"
+        },
+        {
+          "command": "aiSandbox.addPort",
+          "when": "aiSandbox.dockerState == ready && aiSandbox.hasSandboxes"
         }
       ],
       "view/item/context": [
@@ -411,6 +421,11 @@
           "command": "aiSandbox.addProject",
           "when": "view == aiSandbox.sandboxes && viewItem =~ /^sandbox\\./",
           "group": "1_open@0.5"
+        },
+        {
+          "command": "aiSandbox.addPort",
+          "when": "view == aiSandbox.sandboxes && viewItem =~ /^sandbox\\./",
+          "group": "3_config@1.5"
         }
       ],
       "view/title": [

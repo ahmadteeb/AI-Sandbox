@@ -1,3 +1,4 @@
+import { NETWORK_LABEL } from '../../../sandbox/validate';
 import { findEntry } from '../../../catalog/catalog';
 import { codeBlock, card } from '../../shared/components';
 import { h, icon } from '../../shared/dom';
@@ -116,7 +117,7 @@ export const reviewStep: StepModule = {
       ]),
       section(ctx, 'Resources & Security', 4, [
         ['Limits', `${c.resources.cpus} CPU · ${c.resources.memoryGb} GB memory · ${c.resources.pids} PIDs`],
-        ['Network', c.network === 'full' ? 'Full' : 'None (offline)'],
+        ['Network', NETWORK_LABEL[c.network]],
         ['Ports', c.ports.length ? c.ports.join(', ') : 'None'],
         ['Editor', ctx.s.init.editor.devContainers ?? 'No Dev Containers extension installed'],
       ]),

@@ -4,6 +4,7 @@ import { enableBuiltIn, openInEditor } from '../editor/open';
 import type { SandboxManager } from '../sandbox/manager';
 import type { Sandbox } from '../sandbox/types';
 import { friendlyError } from './errors';
+import { validPort } from '../sandbox/validate';
 import { addProject, newProject } from './projects';
 import type { AppState } from './state';
 import type { StatusBar } from './statusBar';
@@ -113,6 +114,42 @@ export function registerCommands(s: Services): void {
     ),
   );
 
+  reg(
+    'aiSandbox.addPort',
+    withSandbox(async (sb) => {
+      if (sb.config.network !== 'full') {
+        void vscode.window.showInformationMessage(
+          sb.config.network === 'host'
+            ? 'With the host network no ports need opening: everything in the sandbox is already on your machine’s ports.'
+            : 'This sandbox has no network. Edit it and choose Full to forward ports.',
+        );
+        return;
+      }
+      const v = await vscode.window.showInputBox({
+        title: `Forward a port from ${sb.config.name}`,
+        prompt: 'Container port (published on 127.0.0.1 only)',
+        validateInput: (x) => (validPort(Number(x)) ? undefined : 'Enter a port between 1 and 65535.'),
+      });
+      if (!v) return;
+      const port = Number(v);
+      if (sb.config.ports.includes(port))
+        return void vscode.window.showInformationMessage(`Port ${port} is already forwarded.`);
+      const ok = await vscode.window.showWarningMessage(
+        `Forward port ${port}? The container is recreated.`,
+        {
+          modal: true,
+          detail:
+            'Open editor windows attached to this sandbox will disconnect. Your projects and logins are kept.',
+        },
+        'Forward port',
+      );
+      if (ok)
+        await rebuildWithProgress(manager, sb, {
+          ...sb.config,
+          ports: [...sb.config.ports, port].sort((a, b) => a - b),
+        });
+    }),
+  );
   reg('aiSandbox.enableBuiltInConnection', async () => enableBuiltIn(s));
   reg(
     'aiSandbox.newProject',

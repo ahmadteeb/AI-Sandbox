@@ -5,7 +5,7 @@ import { badge, button, card, codeBlock, emptyState, radioCards, sliderNumber } 
 import { clear, h, icon } from '../shared/dom';
 import type { DashboardData, DashboardToHost, HostToDashboard, StatsSample } from '../shared/protocol';
 import type { SandboxConfig } from '../../sandbox/types';
-import { validPort, workspaceTargets } from '../../sandbox/validate';
+import { NETWORK_LABEL, validPort, workspaceTargets } from '../../sandbox/validate';
 
 type Tab = 'overview' | 'resources' | 'tools' | 'logs' | 'settings';
 const TABS: { id: Tab; label: string }[] = [
@@ -60,6 +60,7 @@ function renderHeader() {
       running
         ? button('Stop', act('stop'), { secondary: true, icon: 'debug-stop', disabled: !!busy })
         : button('Start', act('start'), { secondary: true, icon: 'debug-start', disabled: !!busy }),
+      button('Edit', act('edit'), { secondary: true, icon: 'edit', disabled: !!busy }),
       button('Rebuild', act('rebuild'), { secondary: true, icon: 'tools', disabled: !!busy }),
     ),
   );
@@ -88,7 +89,7 @@ function overview(d: DashboardData) {
         ['Created', new Date(c.createdAt).toLocaleString()],
         ['Ubuntu', `${c.ubuntu} LTS`],
         ['Toolchains', c.toolchains.join(', ') || 'None'],
-        ['Network', c.network === 'full' ? 'Full' : 'None (offline)'],
+        ['Network', NETWORK_LABEL[c.network]],
         ['Editor mode', d.editorMode],
       ]),
     ),
@@ -135,7 +136,15 @@ function overview(d: DashboardData) {
             { class: 'list-plain' },
             d.ports.map((p) => h('li', null, icon('plug'), `${p.container} → 127.0.0.1:${p.host}`)),
           )
-        : h('p', { class: 'hint' }, c.network === 'none' ? 'Network disabled.' : 'No forwarded ports.'),
+        : h(
+            'p',
+            { class: 'hint' },
+            c.network === 'none'
+              ? 'Network disabled.'
+              : c.network === 'host'
+                ? 'Host network: all ports are shared with your machine.'
+                : 'No forwarded ports.',
+          ),
     ),
     h(
       'div',
@@ -399,6 +408,12 @@ function settings(d: DashboardData) {
         [
           { value: 'full', title: 'Full', description: 'Internet access', icon: 'globe' },
           { value: 'none', title: 'None', description: 'Offline (--network none)', icon: 'circle-slash' },
+          {
+            value: 'host',
+            title: 'Host network',
+            description: 'Shares your machine’s network (less isolated)',
+            icon: 'broadcast',
+          },
         ],
         d.config.network,
         (v) => {

@@ -77,3 +77,46 @@ describe.skipIf(!ready)('real docker sandbox', () => {
     expect((await manager.get(config.id))?.state).toBe('running');
   });
 });
+
+describe.skipIf(!ready)('editing a live sandbox (real docker)', () => {
+  const editProject = mkdtempSync(path.join(os.tmpdir(), 'ai-sandbox-ed-'));
+  const edit = newConfig({ name: `ed-${Date.now().toString(36)}`, folders: [editProject] });
+  const mode = async () =>
+    (
+      await cli.run(['inspect', `ai-sandbox-${edit.name}`, '--format', '{{.HostConfig.NetworkMode}}'])
+    ).stdout.trim();
+
+  afterAll(async () => {
+    await manager.remove(edit.id, { volume: true }).catch(() => undefined);
+    rmSync(editProject, { recursive: true, force: true });
+  });
+
+  it('defaults publish nothing — in particular not 8080', async () => {
+    await manager.create(edit);
+    const sb = (await manager.get(edit.id))!;
+    expect(sb.ports).toEqual([]);
+    expect(await mode()).toBe('bridge');
+  });
+
+  it('switches to the host network, keeping the home volume', async () => {
+    await manager.exec(edit.id, ['sh', '-c', 'echo kept > ~/marker']);
+    await manager.rebuild(edit.id, { ...edit, network: 'host' });
+    expect(await mode()).toBe('host');
+    expect((await manager.exec(edit.id, ['cat', '/home/dev/marker'])).stdout.trim()).toBe('kept');
+    // still locked down
+    const { stdout } = await manager.exec(edit.id, ['grep', 'CapEff\\|NoNewPrivs', '/proc/self/status']);
+    expect(stdout).toMatch(/CapEff:\s+0{16}/);
+    expect(stdout).toMatch(/NoNewPrivs:\s+1/);
+  });
+
+  it('adds a forwarded port on 127.0.0.1 only', async () => {
+    await manager.rebuild(edit.id, { ...edit, network: 'full', ports: [3000] });
+    const sb = (await manager.get(edit.id))!;
+    expect(sb.ports).toHaveLength(1);
+    expect(sb.ports[0].container).toBe(3000);
+    const bind = (
+      await cli.run(['inspect', `ai-sandbox-${edit.name}`, '--format', '{{json .HostConfig.PortBindings}}'])
+    ).stdout;
+    expect(bind).toContain('"HostIp":"127.0.0.1"');
+  });
+});
