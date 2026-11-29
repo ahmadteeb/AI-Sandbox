@@ -5,6 +5,7 @@ import type { SandboxManager } from '../sandbox/manager';
 import type { Sandbox } from '../sandbox/types';
 import { friendlyError } from './errors';
 import { validPort } from '../sandbox/validate';
+import { editAiTools, editToolchains } from './editTools';
 import { addProject, newProject } from './projects';
 import type { AppState } from './state';
 import type { StatusBar } from './statusBar';
@@ -149,6 +150,14 @@ export function registerCommands(s: Services): void {
           ports: [...sb.config.ports, port].sort((a, b) => a - b),
         });
     }),
+  );
+  reg(
+    'aiSandbox.editToolchains',
+    withSandbox((sb) => editToolchains(s, sb)),
+  );
+  reg(
+    'aiSandbox.editTools',
+    withSandbox((sb) => editAiTools(s, sb)),
   );
   reg('aiSandbox.enableBuiltInConnection', async () => enableBuiltIn(s));
   reg(

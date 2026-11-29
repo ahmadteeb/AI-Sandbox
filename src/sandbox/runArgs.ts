@@ -2,7 +2,7 @@ import * as path from 'node:path';
 import { labelArgs, labelsFor } from './labels';
 import type { PortBinding, SandboxConfig } from './types';
 import { workspaceTargets } from './validate';
-import { containerName, homeVolume } from './types';
+import { containerName, volumeOf } from './types';
 
 /** Host paths that must never be mounted (relative to the host home). */
 export const FORBIDDEN_HOME_DIRS = ['.ssh', '.aws', '.gnupg', '.config', '.gitconfig', '.docker', '.kube'];
@@ -66,7 +66,7 @@ export function createArgs({ config, image, ports }: RunArgsInput): string[] {
     `--memory=${c.resources.memoryGb}g`,
     `--pids-limit=${c.resources.pids}`,
     '--mount',
-    `type=volume,src=${homeVolume(c.name)},dst=/home/dev`,
+    `type=volume,src=${volumeOf(c)},dst=/home/dev`,
   ];
   workspaceTargets(c.folders).forEach((dst, i) =>
     args.push('--mount', `type=bind,src=${c.folders[i]},dst=${dst}`),

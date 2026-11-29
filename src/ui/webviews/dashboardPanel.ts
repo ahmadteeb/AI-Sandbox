@@ -64,6 +64,7 @@ export class DashboardPanel {
       this.panel.dispose(); // deleted
       return;
     }
+    this.panel.panel.title = `Sandbox: ${sb.config.name}`;
     const docker = this.s.state.docker;
     const toolNames = Object.fromEntries(sb.config.aiTools.map((t) => [t.id, findEntry(t)?.name ?? t.id]));
     await this.panel.post({

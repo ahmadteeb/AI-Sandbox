@@ -188,6 +188,17 @@ describe('runArgs', () => {
     ]);
   });
 
+  it('the home volume follows the config, so a renamed sandbox keeps its volume', () => {
+    expect(args).toContain('type=volume,src=ai-sandbox-demo-home,dst=/home/dev');
+    const renamed = createArgs({
+      config: { ...cfg, name: 'new-name', homeVolume: 'ai-sandbox-demo-home' },
+      image: 'img',
+      ports: [],
+    });
+    expect(renamed).toContain('type=volume,src=ai-sandbox-demo-home,dst=/home/dev');
+    expect(renamed).toContain('ai-sandbox-new-name');
+  });
+
   it('shellQuote', () => expect(shellQuote(['echo', "it's", 'a b'])).toBe(`echo 'it'\\''s' 'a b'`));
 });
 

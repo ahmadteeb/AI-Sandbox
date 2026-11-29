@@ -1,20 +1,11 @@
+import { TOOLCHAIN_INFO } from '../../../sandbox/toolchains';
 import type { Toolchain } from '../../../sandbox/types';
 import { validAptPackage } from '../../../sandbox/validate';
 import { card, radioCards, tagInput, toggleCards } from '../../shared/components';
 import { h } from '../../shared/dom';
 import type { StepModule } from '../context';
 
-export const TOOLCHAIN_INFO: Record<Toolchain, { title: string; note: string; icon: string }> = {
-  node: { title: 'Node.js', note: 'v22 LTS (official tarball) + npm', icon: 'symbol-event' },
-  python: { title: 'Python', note: 'python3, pip, venv, pipx', icon: 'symbol-namespace' },
-  go: { title: 'Go', note: 'Go 1.23 (official tarball)', icon: 'symbol-interface' },
-  rust: { title: 'Rust', note: 'rustup, stable 1.83 (as dev)', icon: 'gear' },
-  java: { title: 'Java', note: 'Eclipse Temurin JDK 21', icon: 'coffee' },
-  dotnet: { title: '.NET', note: '.NET SDK 8.0', icon: 'symbol-class' },
-  php: { title: 'PHP', note: 'php-cli + Composer', icon: 'symbol-method' },
-  ruby: { title: 'Ruby', note: 'ruby-full (apt)', icon: 'ruby' },
-  'build-essential': { title: 'Build essentials', note: 'gcc, make, pkg-config', icon: 'tools' },
-};
+export { TOOLCHAIN_INFO };
 
 export const environmentStep: StepModule = {
   id: 'environment',
@@ -89,6 +80,29 @@ export const environmentStep: StepModule = {
             ctx.update();
           },
           'e.g. ripgrep, press Enter',
+        ),
+      ),
+      card(
+        null,
+        tagInput(
+          'Environment variables',
+          Object.entries(c.env).map(([k, v]) => `${k}=${v}`),
+          (v) =>
+            /^[A-Za-z_][A-Za-z0-9_]*=\S*$/.test(v)
+              ? undefined
+              : `"${v}" must look like NAME=value (no spaces).`,
+          (v) => {
+            c.env = Object.fromEntries(
+              v.map((e) => [e.slice(0, e.indexOf('=')), e.slice(e.indexOf('=') + 1)]),
+            );
+            ctx.update();
+          },
+          'e.g. NODE_ENV=development, press Enter',
+        ),
+        h(
+          'small',
+          { class: 'hint' },
+          'Set in every shell and process in the sandbox. Stored unencrypted in the container configuration, so do not put secrets here; sign in to your AI tools inside the sandbox instead.',
         ),
       ),
     );

@@ -119,4 +119,18 @@ describe.skipIf(!ready)('editing a live sandbox (real docker)', () => {
     ).stdout;
     expect(bind).toContain('"HostIp":"127.0.0.1"');
   });
+
+  it('renames the sandbox, env vars apply, and the home volume survives', async () => {
+    const renamed = `${edit.name}-r`;
+    const sb = await manager.rebuild(edit.id, { ...edit, name: renamed, env: { FOO: 'bar' } });
+    expect(sb.containerName).toBe(`ai-sandbox-${renamed}`);
+    expect((await manager.exec(edit.id, ['cat', '/home/dev/marker'])).stdout.trim()).toBe('kept');
+    expect((await manager.exec(edit.id, ['sh', '-c', 'echo $FOO'])).stdout.trim()).toBe('bar');
+    expect((await manager.list()).filter((x) => x.config.id === edit.id)).toHaveLength(1); // old container is gone
+    await expect(manager.rebuild(edit.id, { ...edit, name: 'Bad Name' })).rejects.toThrow(/lowercase/);
+    await manager.remove(edit.id, { volume: true });
+    expect(
+      (await cli.run(['volume', 'ls', '-q', '--filter', `name=ai-sandbox-${edit.name}-home`])).stdout.trim(),
+    ).toBe('');
+  });
 });

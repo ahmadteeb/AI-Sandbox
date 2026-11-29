@@ -43,6 +43,8 @@ export interface SandboxConfig {
   ports: number[];
   env: Record<string, string>;
   createdAt: string;
+  /** Docker volume holding /home/dev. Set once a sandbox is renamed so logins stay with it; defaults to ai-sandbox-<name>-home. */
+  homeVolume?: string;
   schemaVersion: 1;
 }
 
@@ -75,3 +77,4 @@ export interface CliInstall {
 
 export const containerName = (name: string) => `ai-sandbox-${name}`;
 export const homeVolume = (name: string) => `ai-sandbox-${name}-home`;
+export const volumeOf = (c: { name: string; homeVolume?: string }) => c.homeVolume ?? homeVolume(c.name);

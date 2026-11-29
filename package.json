@@ -236,6 +236,18 @@
         "title": "Forward a Port\u2026",
         "category": "AI Sandbox",
         "icon": "$(plug)"
+      },
+      {
+        "command": "aiSandbox.editToolchains",
+        "title": "Edit Toolchains\u2026",
+        "category": "AI Sandbox",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "aiSandbox.editTools",
+        "title": "Edit AI Tools\u2026",
+        "category": "AI Sandbox",
+        "icon": "$(edit)"
       }
     ],
     "menus": {
@@ -318,6 +330,14 @@
         },
         {
           "command": "aiSandbox.addPort",
+          "when": "aiSandbox.dockerState == ready && aiSandbox.hasSandboxes"
+        },
+        {
+          "command": "aiSandbox.editToolchains",
+          "when": "aiSandbox.dockerState == ready && aiSandbox.hasSandboxes"
+        },
+        {
+          "command": "aiSandbox.editTools",
           "when": "aiSandbox.dockerState == ready && aiSandbox.hasSandboxes"
         }
       ],
@@ -426,6 +446,26 @@
           "command": "aiSandbox.addPort",
           "when": "view == aiSandbox.sandboxes && viewItem =~ /^sandbox\\./",
           "group": "3_config@1.5"
+        },
+        {
+          "command": "aiSandbox.editToolchains",
+          "when": "view == aiSandbox.sandboxes && viewItem == group.toolchains",
+          "group": "inline@1"
+        },
+        {
+          "command": "aiSandbox.editTools",
+          "when": "view == aiSandbox.sandboxes && viewItem == group.tools",
+          "group": "inline@1"
+        },
+        {
+          "command": "aiSandbox.editToolchains",
+          "when": "view == aiSandbox.sandboxes && viewItem =~ /^sandbox\\./",
+          "group": "3_config@1.6"
+        },
+        {
+          "command": "aiSandbox.editTools",
+          "when": "view == aiSandbox.sandboxes && viewItem =~ /^sandbox\\./",
+          "group": "3_config@1.7"
         }
       ],
       "view/title": [

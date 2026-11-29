@@ -2,13 +2,14 @@ import * as vscode from 'vscode';
 import { findEntry } from '../catalog/catalog';
 import type { SandboxManager } from '../sandbox/manager';
 import { listProjects } from '../sandbox/projects';
+import { TOOLCHAIN_INFO } from '../sandbox/toolchains';
 import { NETWORK_LABEL } from '../sandbox/validate';
 import type { Sandbox, SandboxState } from '../sandbox/types';
 import type { AppState } from './state';
 
 export type Node =
   | { type: 'sandbox'; sandbox: Sandbox }
-  | { type: 'group'; sandbox: Sandbox; group: 'projects' | 'ports' | 'tools' }
+  | { type: 'group'; sandbox: Sandbox; group: 'projects' | 'toolchains' | 'ports' | 'tools' }
   | {
       type: 'leaf';
       label: string;
@@ -84,7 +85,7 @@ export class SandboxTree implements vscode.TreeDataProvider<Node>, vscode.Dispos
       return list.map((sandbox) => ({ type: 'sandbox', sandbox }));
     }
     if (node.type === 'sandbox')
-      return (['projects', 'ports', 'tools'] as const).map((group) => ({
+      return (['projects', 'toolchains', 'ports', 'tools'] as const).map((group) => ({
         type: 'group',
         sandbox: node.sandbox,
         group,
@@ -93,7 +94,28 @@ export class SandboxTree implements vscode.TreeDataProvider<Node>, vscode.Dispos
     return [];
   }
 
-  private groupChildren(s: Sandbox, group: 'projects' | 'ports' | 'tools'): Node[] {
+  private groupChildren(s: Sandbox, group: 'projects' | 'toolchains' | 'ports' | 'tools'): Node[] {
+    if (group === 'toolchains') {
+      if (!s.config.toolchains.length)
+        return [
+          {
+            type: 'leaf',
+            label: 'None — click to add',
+            icon: 'add',
+            command: {
+              command: 'aiSandbox.editToolchains',
+              title: 'Edit Toolchains',
+              arguments: [s.config.id],
+            },
+          },
+        ];
+      return s.config.toolchains.map((t) => ({
+        type: 'leaf',
+        label: TOOLCHAIN_INFO[t].title,
+        description: TOOLCHAIN_INFO[t].note,
+        icon: TOOLCHAIN_INFO[t].icon,
+      }));
+    }
     if (group === 'projects') {
       const projects = listProjects(s.config.folders[0] ?? '');
       if (!projects.length)
@@ -154,8 +176,13 @@ export class SandboxTree implements vscode.TreeDataProvider<Node>, vscode.Dispos
       return item;
     }
     if (node.type === 'group') {
-      const labels = { projects: 'Projects', ports: 'Forwarded ports', tools: 'AI tools' };
-      const icons = { projects: 'folder-library', ports: 'plug', tools: 'sparkle' };
+      const labels = {
+        projects: 'Projects',
+        toolchains: 'Toolchains',
+        ports: 'Forwarded ports',
+        tools: 'AI tools',
+      };
+      const icons = { projects: 'folder-library', toolchains: 'tools', ports: 'plug', tools: 'sparkle' };
       const item = new vscode.TreeItem(labels[node.group], vscode.TreeItemCollapsibleState.Collapsed);
       item.id = `${node.sandbox.config.id}/${node.group}`;
       item.iconPath = new vscode.ThemeIcon(icons[node.group]);

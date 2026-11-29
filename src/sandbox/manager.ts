@@ -7,7 +7,7 @@ import { generateDockerfile, imageTag, type ImageOptions } from './dockerfile';
 import { decodeConfig, LABEL, labelArgs, labelsFor } from './labels';
 import { createArgs, dockerCommandPreview, validateFolder } from './runArgs';
 import type { CliInstall, PortBinding, Sandbox, SandboxConfig, SandboxState } from './types';
-import { containerName, DEFAULT_RESOURCES, homeVolume } from './types';
+import { containerName, DEFAULT_RESOURCES, volumeOf } from './types';
 import { ENV_NAME, validateName, validPort } from './validate';
 
 export type BuildStep = 'pull' | 'build' | 'volume' | 'container' | 'start';
@@ -304,11 +304,11 @@ export class SandboxManager {
   }
 
   private async ensureVolume(c: SandboxConfig): Promise<void> {
-    const r = await this.deps.cli.run(['volume', 'inspect', homeVolume(c.name)], { allowFailure: true });
+    const r = await this.deps.cli.run(['volume', 'inspect', volumeOf(c)], { allowFailure: true });
     if (r.code === 0) return;
     const l = labelsFor(c);
     delete l[LABEL.config];
-    await this.deps.cli.run(['volume', 'create', ...labelArgs(l), homeVolume(c.name)]);
+    await this.deps.cli.run(['volume', 'create', ...labelArgs(l), volumeOf(c)]);
   }
 
   private async resolvePorts(c: SandboxConfig): Promise<PortBinding[]> {
@@ -349,7 +349,18 @@ export class SandboxManager {
   ): Promise<Sandbox> {
     const current = await this.get(id);
     if (!current) throw new Error(`Sandbox "${id}" not found.`);
-    const config = { ...(newConfig ?? current.config), id: current.config.id, name: current.config.name };
+    const base = newConfig ?? current.config;
+    // A rename recreates the container under the new name but keeps the old home volume (logins, history).
+    const config = {
+      ...base,
+      id: current.config.id,
+      homeVolume: base.homeVolume ?? volumeOf(current.config),
+    };
+    if (config.name !== current.config.name) {
+      const others = (await this.list()).filter((s) => s.config.id !== config.id).map((s) => s.config.name);
+      const err = validateName(config.name, others);
+      if (err) throw new Error(err);
+    }
     await this.buildImage(config, progress, token);
     await this.step('volume', progress, () => this.ensureVolume(config));
     await this.step('container', progress, async () => {
@@ -366,8 +377,7 @@ export class SandboxManager {
     if (!sb) return;
     this.pending.delete(sb.config.id);
     await this.deps.cli.run(['rm', '-f', sb.containerName], { allowFailure: true });
-    if (opts.volume)
-      await this.deps.cli.run(['volume', 'rm', homeVolume(sb.config.name)], { allowFailure: true });
+    if (opts.volume) await this.deps.cli.run(['volume', 'rm', volumeOf(sb.config)], { allowFailure: true });
     this.fire();
   }
 

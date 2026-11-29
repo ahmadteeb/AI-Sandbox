@@ -88,7 +88,6 @@ export const projectStep: StepModule = {
       id: nid,
       class: 'input',
       value: c.name,
-      readonly: ctx.isEdit,
       'aria-describedby': errId,
       spellcheck: 'false',
       autocomplete: 'off',
@@ -128,7 +127,7 @@ export const projectStep: StepModule = {
             'small',
             { class: 'hint' },
             ctx.isEdit
-              ? 'The name of an existing sandbox cannot be changed.'
+              ? 'Renaming recreates the container; your logins and home volume are kept.'
               : `Container: ai-sandbox-<name> · lowercase letters, digits and dashes`,
           ),
           nameErr,
