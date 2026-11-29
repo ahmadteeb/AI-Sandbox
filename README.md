@@ -122,7 +122,6 @@ The security defaults above are always on and cannot be turned off in this versi
 
 - No allowlist/egress proxy yet: network is either *Full* or *None*.
 - The built-in connection uses a VS Code *proposed* API, so this extension can't be published to the Microsoft Marketplace (Open VSX is fine) and only runs in editors that publish a remote server (`serverDownloadUrlTemplate` in `product.json`, e.g. VSCodium).
-- Shared workspaces open as a multi-root workspace through the built-in connection.
 - Changing a sandbox's configuration rebuilds the image and recreates the container (the home volume is kept).
   There is no `sudo` inside the sandbox, so system packages must be added under *Extra apt packages*.
 - The first build downloads Ubuntu packages and toolchains and can take several minutes.
