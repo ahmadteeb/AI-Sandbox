@@ -748,3 +748,8 @@ body.vscode-high-contrast :focus-visible {
     animation-duration: 0s !important;
   }
 }
+
+/* Author `display` rules (e.g. .banner) must not override the hidden attribute. */
+[hidden] {
+  display: none !important;
+}

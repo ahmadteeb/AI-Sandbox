@@ -110,6 +110,23 @@ describe('labels', () => {
     expect(labelsFor(c)['ai-sandbox']).toBe('1');
     expect(labelsFor(c)['ai-sandbox.name']).toBe('demo');
   });
+  it('repairs duplicated toolchains, tools and ports from older configs', () => {
+    const dup = newConfig({
+      name: 'demo',
+      folders: ['/p'],
+      toolchains: ['node', 'python', 'node', 'python', 'node'],
+      ports: [3000, 3000],
+      aiTools: [
+        { id: 'aider', kind: 'cli' },
+        { id: 'aider', kind: 'cli' },
+      ],
+    });
+    const fixed = decodeConfig(encodeConfig(dup))!;
+    expect(fixed.toolchains).toEqual(['node', 'python']);
+    expect(fixed.ports).toEqual([3000]);
+    expect(fixed.aiTools).toEqual([{ id: 'aider', kind: 'cli' }]);
+  });
+
   it('ignores garbage and unknown schema versions', () => {
     expect(decodeConfig('not base64 json')).toBeUndefined();
     expect(migrate({ schemaVersion: 99, id: 'x', name: 'y', folders: [] })).toBeUndefined();

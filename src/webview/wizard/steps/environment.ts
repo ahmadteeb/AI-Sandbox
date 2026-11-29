@@ -64,7 +64,7 @@ export const environmentStep: StepModule = {
           selected,
           (id, on) => {
             const t = id as Toolchain;
-            c.toolchains = on ? [...c.toolchains, t] : c.toolchains.filter((x) => x !== t);
+            c.toolchains = on ? [...new Set([...c.toolchains, t])] : c.toolchains.filter((x) => x !== t);
             ctx.update();
           },
         ),

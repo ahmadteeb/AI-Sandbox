@@ -190,7 +190,7 @@ export function toggleCards(
       );
       function toggle() {
         if (it.disabled) return;
-        const now = !selected.has(it.id);
+        const now = el.getAttribute('aria-checked') !== 'true'; // the DOM is the source of truth; `selected` is only the initial state
         el.classList.toggle('selected', now);
         el.setAttribute('aria-checked', String(now));
         el.querySelector('.check')!.className =

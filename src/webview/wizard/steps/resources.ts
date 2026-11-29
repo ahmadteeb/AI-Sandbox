@@ -105,10 +105,16 @@ export const resourcesStep: StepModule = {
     const c = ctx.s.config;
     const { cpus, memoryGb } = ctx.s.init.host;
     portsEl = h('div');
-    const warn = h('div', { class: 'banner', role: 'status', hidden: c.network === 'full' }, icon('warning'));
+    const warnText = h('span');
+    const warn = h(
+      'div',
+      { class: 'banner', role: 'status', hidden: c.network === 'full' },
+      icon('warning'),
+      warnText,
+    );
     const setWarn = (n: string) => {
       warn.hidden = n === 'full';
-      warn.lastChild!.textContent = NETWORK_WARNING[n as 'none' | 'host'] ?? '';
+      warnText.textContent = NETWORK_WARNING[n as 'none' | 'host'] ?? '';
     };
     setWarn(c.network);
     const dockerWarn = h(
