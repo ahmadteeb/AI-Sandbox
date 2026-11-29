@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { INSTALL_URLS } from '../docker/detect';
-import { openInEditor } from '../editor/open';
+import { enableBuiltIn, openInEditor } from '../editor/open';
 import type { SandboxManager } from '../sandbox/manager';
 import type { Sandbox } from '../sandbox/types';
 import { friendlyError } from './errors';

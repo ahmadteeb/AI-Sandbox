@@ -208,6 +208,11 @@
         "command": "aiSandbox.showOutput",
         "title": "Show Extension Log",
         "category": "AI Sandbox"
+      },
+      {
+        "command": "aiSandbox.enableBuiltInConnection",
+        "title": "Enable Built-in Editor Connection",
+        "category": "AI Sandbox"
       }
     ],
     "menus": {
