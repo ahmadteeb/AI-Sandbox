@@ -112,6 +112,7 @@ export function registerCommands(s: Services): void {
     ),
   );
 
+  reg('aiSandbox.enableBuiltInConnection', async () => enableBuiltIn(s));
   reg(
     'aiSandbox.openInEditor',
     withSandbox((sb) => openInEditor(s, sb)),
