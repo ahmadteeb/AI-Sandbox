@@ -38,17 +38,10 @@ let actionsEl: HTMLElement | undefined;
 
 function renderChecks(ctx: Ctx) {
   const { docker, editor } = ctx.s.init;
-  const editorDetail = `${editor.appName} · ${editor.registry === 'marketplace' ? 'Marketplace' : 'Open VSX'} · ${
-    editor.devContainers
-      ? 'Dev Containers found'
-      : 'Dev Containers extension not found — install one to open sandboxes in the editor'
-  }`;
+  const editorDetail = `${editor.appName} · ${editor.registry === 'marketplace' ? 'Marketplace' : 'Open VSX'}`;
   checksEl?.replaceChildren(
     checkList(
-      [
-        ...dockerChecks(docker),
-        { ok: editor.devContainers ? true : 'warn', label: 'Editor detected', detail: editorDetail },
-      ],
+      [...dockerChecks(docker), { ok: true, label: 'Editor detected', detail: editorDetail }],
       'Environment checks',
     ),
   );
