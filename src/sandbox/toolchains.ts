@@ -9,5 +9,10 @@ export const TOOLCHAIN_INFO: Record<Toolchain, { title: string; note: string; ic
   dotnet: { title: '.NET', note: '.NET SDK 8.0', icon: 'symbol-class' },
   php: { title: 'PHP', note: 'php-cli + Composer', icon: 'symbol-method' },
   ruby: { title: 'Ruby', note: 'ruby-full (apt)', icon: 'ruby' },
+  flutter: {
+    title: 'Flutter',
+    note: 'Flutter 3.50 stable + Dart (Linux desktop & web builds)',
+    icon: 'device-mobile',
+  },
   'build-essential': { title: 'Build essentials', note: 'gcc, make, pkg-config', icon: 'tools' },
 };

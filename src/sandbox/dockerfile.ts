@@ -62,6 +62,8 @@ const ROOT_STEPS: Record<Exclude<Toolchain, 'rust'>, string> = {
     ` && ln -sf /usr/share/dotnet/dotnet /usr/local/bin/dotnet && rm /tmp/dotnet-install.sh`,
   php: `${APT} php-cli php-curl php-mbstring php-xml php-zip composer && ${CLEAN}`,
   ruby: `${APT} ruby-full && ${CLEAN}`,
+  // Build dependencies for `flutter build linux`; the SDK itself is installed later as dev.
+  flutter: `${APT} clang cmake ninja-build pkg-config libgtk-3-dev libglu1-mesa && ${CLEAN}`,
 };
 
 const sortUnique = <T extends string>(xs: T[]) => [...new Set(xs)].sort();
@@ -113,8 +115,10 @@ export function generateDockerfile(opts: ImageOptions): string {
     run(`${APT} ${o.aptPackages.join(' ')} && ${CLEAN}`);
   }
 
+  const flutter = o.toolchains.includes('flutter');
   const path = [
     `${TOOLS_DIR}/bin`,
+    ...(flutter ? [`${TOOLS_DIR}/flutter/bin`, '/home/dev/.pub-cache/bin'] : []),
     `${TOOLS_DIR}/npm-global/bin`,
     `${TOOLS_DIR}/cargo/bin`,
     '/usr/local/go/bin',
@@ -128,13 +132,19 @@ export function generateDockerfile(opts: ImageOptions): string {
   L.push(
     '',
     `ENV NPM_CONFIG_PREFIX=${TOOLS_DIR}/npm-global PIPX_HOME=${TOOLS_DIR}/pipx PIPX_BIN_DIR=${TOOLS_DIR}/bin \\`,
-    `    RUSTUP_HOME=${TOOLS_DIR}/rustup CARGO_HOME=${TOOLS_DIR}/cargo PATH=${path}`,
+    `    RUSTUP_HOME=${TOOLS_DIR}/rustup CARGO_HOME=${TOOLS_DIR}/cargo PATH=${path}${flutter ? ' \\\n    FLUTTER_SUPPRESS_ANALYTICS=true' : ''}`,
     'USER dev',
   );
   if (o.toolchains.includes('rust')) {
     L.push('', '# Toolchain: rust (rustup, installed as dev)');
     run(
       `curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs | sh -s -- -y --no-modify-path --profile minimal --default-toolchain ${VERSIONS.rust}`,
+    );
+  }
+  if (flutter) {
+    L.push('', `# Toolchain: flutter ${VERSIONS.flutter} (cloned as dev; precaches Linux and web artifacts)`);
+    run(
+      `git clone --depth 1 --branch ${VERSIONS.flutter} https://github.com/flutter/flutter.git ${TOOLS_DIR}/flutter && flutter --disable-analytics && flutter precache --linux --web`,
     );
   }
   for (const c of o.clis) {

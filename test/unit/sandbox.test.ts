@@ -34,10 +34,21 @@ describe('dockerfile', () => {
       uid: 1234,
       gid: 1234,
     },
+    'flutter + node': { ...base, toolchains: ['node', 'flutter'] },
     'rust only': { ...base, toolchains: ['rust'] },
   };
   for (const [name, o] of Object.entries(configs))
     it(`snapshot: ${name}`, () => expect(generateDockerfile(o)).toMatchSnapshot());
+
+  it('flutter is installed as dev and only touches the image when selected', () => {
+    const d = generateDockerfile({ ...base, toolchains: ['flutter'] });
+    expect(d).toContain('libgtk-3-dev');
+    expect(d.indexOf('USER dev')).toBeLessThan(d.indexOf('git clone --depth 1 --branch 3.50.1'));
+    expect(d).toContain('/opt/dev-tools/flutter/bin');
+    expect(d).toContain('FLUTTER_SUPPRESS_ANALYTICS=true');
+    const plain = generateDockerfile({ ...base, toolchains: ['node'] });
+    expect(plain).not.toMatch(/flutter|pub-cache/i);
+  });
 
   it('runs as non-root and never adds sudo', () => {
     const d = generateDockerfile(configs.everything);

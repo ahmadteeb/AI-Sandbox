@@ -97,6 +97,9 @@ project. AI Sandbox protects **everything else** on your machine.
 In the sandbox's home volume (`ai-sandbox-<name>-home`). They survive rebuilds and are deleted only when you
 choose **Delete + home volume**.
 
+**Can I develop Flutter apps?**
+Yes: tick **Flutter** under toolchains. It installs Flutter 3.50 (stable) plus the packages needed for `flutter build linux` (clang, cmake, ninja, GTK 3). The sandbox has no screen, so test the UI in a browser with `flutter run -d web-server --web-hostname 0.0.0.0 --web-port 3000` (forward port 3000 or use the host network). To see the real Linux window, add `xvfb x11vnc novnc websockify` under *Extra apt packages* and view it through noVNC. The image is large (a few GB). Android and iOS emulators don't run in the sandbox.
+
 **Can I change a sandbox later?**
 Yes, everything: name, projects folder, Ubuntu version, toolchains, AI tools, extra apt packages, environment variables, limits, network and ports. Use **Edit** (dashboard or sandbox menu) for the full wizard, or the quick pickers **Edit Toolchains…**, **Edit AI Tools…** and **Edit Forwarded Ports…**. The **Toolchains** group in the sidebar shows what is installed. Changes recreate the container (open editor windows reconnect); your projects, logins and home volume are kept.
 

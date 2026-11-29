@@ -2,7 +2,7 @@ export type SandboxMode = 'per-project' | 'shared';
 export type NetworkMode = 'full' | 'none' | 'host';
 export type UbuntuVersion = '24.04' | '22.04';
 export type Toolchain =
-  'node' | 'python' | 'go' | 'rust' | 'java' | 'dotnet' | 'php' | 'ruby' | 'build-essential';
+  'node' | 'python' | 'go' | 'rust' | 'java' | 'dotnet' | 'php' | 'ruby' | 'flutter' | 'build-essential';
 
 export const TOOLCHAINS: Toolchain[] = [
   'node',
@@ -13,6 +13,7 @@ export const TOOLCHAINS: Toolchain[] = [
   'dotnet',
   'php',
   'ruby',
+  'flutter',
   'build-essential',
 ];
 export const UBUNTU_VERSIONS: UbuntuVersion[] = ['24.04', '22.04'];
