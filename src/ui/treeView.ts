@@ -44,6 +44,7 @@ export function sandboxTooltip(s: Sandbox): vscode.MarkdownString {
   md.appendMarkdown(`- **Toolchains:** ${c.toolchains.join(', ') || '—'}\n`);
   md.appendMarkdown(`- **AI tools:** ${tools}\n`);
   md.appendMarkdown(`- **Network:** ${NETWORK_LABEL[c.network]}\n`);
+  if (c.dockerAccess) md.appendMarkdown('- **$(warning) Docker access:** host Docker is reachable\n');
   md.appendMarkdown(
     `- **Limits:** ${c.resources.cpus} CPU · ${c.resources.memoryGb} GB · ${c.resources.pids} PIDs\n`,
   );

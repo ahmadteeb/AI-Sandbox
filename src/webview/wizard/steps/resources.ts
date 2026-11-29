@@ -1,4 +1,4 @@
-import { validPort } from '../../../sandbox/validate';
+import { DOCKER_ACCESS_BANNER, validPort } from '../../../sandbox/validate';
 import { button, card, radioCards, sliderNumber } from '../../shared/components';
 import { h, icon, id } from '../../shared/dom';
 import type { Ctx, StepModule } from '../context';
@@ -12,7 +12,7 @@ export const SECURITY_GUARANTEES = [
   'Runs as non-root user "dev" — no sudo',
   'All Linux capabilities dropped (--cap-drop=ALL)',
   'no-new-privileges; never --privileged',
-  'Docker socket, ~/.ssh, ~/.aws, ~/.gnupg, ~/.config, ~/.gitconfig and your home folder are never mounted',
+  '~/.ssh, ~/.aws, ~/.gnupg, ~/.config, ~/.gitconfig and your home folder are never mounted; the Docker socket only if you enable Docker access',
   'Only the chosen project folder(s) are mounted under /workspaces',
   'Published ports bind to 127.0.0.1 only (unless you choose the host network)',
   'CPU, memory and process limits enforced',
@@ -111,6 +111,12 @@ export const resourcesStep: StepModule = {
       warn.lastChild!.textContent = NETWORK_WARNING[n as 'none' | 'host'] ?? '';
     };
     setWarn(c.network);
+    const dockerWarn = h(
+      'div',
+      { class: 'banner', role: 'status', hidden: !c.dockerAccess },
+      icon('warning'),
+      DOCKER_ACCESS_BANNER,
+    );
     const el = h(
       'div',
       null,
@@ -185,6 +191,38 @@ export const resourcesStep: StepModule = {
           },
         ),
         warn,
+      ),
+      card(
+        'Docker access',
+        h(
+          'p',
+          { class: 'hint' },
+          'Lets the sandbox use your machine’s Docker (for example to run and test containers). Off by default.',
+        ),
+        radioCards(
+          'Docker access',
+          [
+            {
+              value: 'off',
+              title: 'Off',
+              description: 'No access to the host Docker (recommended).',
+              icon: 'shield',
+            },
+            {
+              value: 'on',
+              title: 'On — dangerous',
+              description: 'Mounts the Docker socket.',
+              icon: 'warning',
+            },
+          ],
+          c.dockerAccess ? 'on' : 'off',
+          (v) => {
+            c.dockerAccess = v === 'on';
+            dockerWarn.hidden = !c.dockerAccess;
+            ctx.update();
+          },
+        ),
+        dockerWarn,
       ),
       card('Forwarded ports', portsEl),
       card(

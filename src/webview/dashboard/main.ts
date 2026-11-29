@@ -5,7 +5,7 @@ import { badge, button, card, codeBlock, emptyState, radioCards, sliderNumber } 
 import { clear, h, icon } from '../shared/dom';
 import type { DashboardData, DashboardToHost, HostToDashboard, StatsSample } from '../shared/protocol';
 import type { SandboxConfig } from '../../sandbox/types';
-import { NETWORK_LABEL, validPort, workspaceTargets } from '../../sandbox/validate';
+import { DOCKER_ACCESS_BANNER, NETWORK_LABEL, validPort, workspaceTargets } from '../../sandbox/validate';
 
 type Tab = 'overview' | 'resources' | 'tools' | 'logs' | 'settings';
 const TABS: { id: Tab; label: string }[] = [
@@ -90,6 +90,7 @@ function overview(d: DashboardData) {
         ['Ubuntu', `${c.ubuntu} LTS`],
         ['Toolchains', c.toolchains.join(', ') || 'None'],
         ['Network', NETWORK_LABEL[c.network]],
+        ['Docker access', c.dockerAccess ? 'ON — host Docker is reachable' : 'Off'],
         ['Editor mode', d.editorMode],
       ]),
     ),
@@ -360,6 +361,12 @@ function settings(d: DashboardData) {
     dirty();
   });
   const df = codeBlock(d.dockerfile, (t) => vs.post({ type: 'copy', text: t }), 'Dockerfile');
+  const dockerBanner = h(
+    'div',
+    { class: 'banner', role: 'status', hidden: !d.config.dockerAccess },
+    icon('warning'),
+    DOCKER_ACCESS_BANNER,
+  );
   return h(
     'div',
     null,
@@ -422,6 +429,28 @@ function settings(d: DashboardData) {
         },
       ),
       h('div', { class: 'field' }, h('label', null, 'Forwarded ports'), portsInput, portsErr),
+    ),
+    card(
+      'Docker access',
+      radioCards(
+        'Docker access',
+        [
+          {
+            value: 'off',
+            title: 'Off',
+            description: 'No access to the host Docker (recommended).',
+            icon: 'shield',
+          },
+          { value: 'on', title: 'On — dangerous', description: 'Mounts the Docker socket.', icon: 'warning' },
+        ],
+        d.config.dockerAccess ? 'on' : 'off',
+        (v) => {
+          draft!.dockerAccess = v === 'on';
+          dockerBanner.hidden = !draft!.dockerAccess;
+          dirty();
+        },
+      ),
+      dockerBanner,
     ),
     card(
       'More',

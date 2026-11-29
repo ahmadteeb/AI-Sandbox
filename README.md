@@ -40,6 +40,7 @@ Works in **VS Code** and its forks (**Cursor, Windsurf, VSCodium, Antigravity**,
 |---|---|
 | **Filesystem** | Only the projects folder you choose is bind-mounted, at `/workspaces/<folder>` (each subfolder is a project). Your home folder, `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config`, `~/.gitconfig` and the Docker socket are **never** mounted. |
 | **User** | Everything runs as the non-root user `dev` (your UID/GID on Linux, so file ownership stays correct). There is no `sudo`. |
+| **Docker socket** | Never mounted — unless you turn on **Docker access** for a sandbox (off by default, confirmation required). That gives the sandbox root-equivalent control of your machine, so use it only for work you trust. |
 | **Privileges** | `--cap-drop=ALL`, `--security-opt=no-new-privileges`, never `--privileged`, no host PID/IPC/network namespaces, no devices. |
 | **Resources** | CPU, memory and process (PIDs) limits on every sandbox (defaults: 2 CPUs, 4 GB, 512). |
 | **Network** | *Full* (default), *None* (`--network none`), or opt-in *Host network* (`--network host`, no ports to open, but the sandbox can reach services on your localhost and what it listens on is reachable from your network; on Docker Desktop this is Docker's VM). Forwarded ports bind to `127.0.0.1` only. |
@@ -96,6 +97,9 @@ project. AI Sandbox protects **everything else** on your machine.
 **Where are my AI logins stored?**
 In the sandbox's home volume (`ai-sandbox-<name>-home`). They survive rebuilds and are deleted only when you
 choose **Delete + home volume**.
+
+**Can the AI use Docker on my machine (for testing)?**
+Only if you opt in: **Edit → Resources & Security → Docker access → On** (or the dashboard Settings tab). The sandbox then gets the Docker CLI and your host's Docker socket, so `docker ps`, `docker run` and `docker compose` act on your machine's Docker. Be aware that this is equivalent to full control of the machine: anything that can talk to Docker can start a container that mounts your whole disk, and can see or delete your other containers and volumes. Keep it off unless you need it, and turn it off afterwards. It works on Linux with the default socket (`/var/run/docker.sock` or `DOCKER_HOST=unix://…`); rootless Docker and TCP hosts are not supported, and macOS/Windows are untested.
 
 **Can I develop Flutter apps?**
 Yes: tick **Flutter** under toolchains. It installs Flutter 3.50 (stable) plus the packages needed for `flutter build linux` (clang, cmake, ninja, GTK 3). The sandbox has no screen, so test the UI in a browser with `flutter run -d web-server --web-hostname 0.0.0.0 --web-port 3000` (forward port 3000 or use the host network). To see the real Linux window, add `xvfb x11vnc novnc websockify` under *Extra apt packages* and view it through noVNC. The image is large (a few GB). Android and iOS emulators don't run in the sandbox.

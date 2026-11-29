@@ -8,6 +8,7 @@ import type { Sandbox, SandboxConfig } from '../../sandbox/types';
 import type { DashboardToHost, HostToDashboard } from '../../webview/shared/protocol';
 import type { Services } from '../commands';
 import { rebuildWithProgress } from '../commands';
+import { confirmDockerAccess } from '../dockerAccess';
 import { friendlyError } from '../errors';
 import { openTerminal } from '../terminal';
 import { Panel } from './panel';
@@ -151,7 +152,7 @@ export class DashboardPanel {
         vscode.window.setStatusBarMessage('$(check) Copied', 2000);
         return;
       case 'saveSettings':
-        await this.rebuild(m.config);
+        if (await confirmDockerAccess(m.config, (await this.sandbox())?.config)) await this.rebuild(m.config);
         return;
       case 'openProject': {
         const sb = await this.sandbox();

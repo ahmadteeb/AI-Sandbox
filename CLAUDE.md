@@ -14,7 +14,7 @@ You are building the **AI Sandbox** VS Code extension autonomously. The full spe
 - If you're resuming, check `git log` and the ticked boxes in `docs/PLAN.md` to see where you are.
 
 ## Hard constraints
-- Never weaken the security defaults in PLAN §1 (no docker.sock mount, no `--privileged`, non-root, cap-drop ALL).
+- Never weaken the security defaults in PLAN §1 (no `--privileged`, non-root, cap-drop ALL; no docker.sock mount unless the owner enables the per-sandbox, off-by-default "Docker access" opt-in, which needs a confirmation).
 - Never overwrite `media/icon.png` or `media/activitybar.svg` if they already exist — they are the user's icons.
 - Never run `vsce publish` or `ovsx publish`. Packaging only.
 - Don't use `@vscode/webview-ui-toolkit`. Use `@vscode-elements/elements` + VS Code CSS variables.

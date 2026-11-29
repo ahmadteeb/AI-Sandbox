@@ -15,6 +15,7 @@ import type {
   WizardToHost,
 } from '../../webview/shared/protocol';
 import type { Services } from '../commands';
+import { confirmDockerAccess } from '../dockerAccess';
 import { describeError, friendlyError } from '../errors';
 import { defaultNetwork, defaultResources, defaultUbuntu } from '../settings';
 import { openTerminal } from '../terminal';
@@ -162,6 +163,13 @@ export class WizardPanel {
         }
         return;
       case 'create':
+        if (!(await confirmDockerAccess(m.config, this.init.original))) {
+          await this.panel.post({
+            type: 'buildResult',
+            result: { ok: false, error: 'Cancelled: Docker access was not confirmed.' },
+          });
+          return;
+        }
         await this.runBuild(m.config);
         return;
       case 'cancelBuild':

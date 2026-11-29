@@ -134,3 +134,41 @@ describe.skipIf(!ready)('editing a live sandbox (real docker)', () => {
     ).toBe('');
   });
 });
+
+describe.skipIf(!ready)('docker access (real docker, opt-in)', () => {
+  const dockerProject = mkdtempSync(path.join(os.tmpdir(), 'ai-sandbox-da-'));
+  const cfg = newConfig({ name: `da-${Date.now().toString(36)}`, folders: [dockerProject] });
+
+  afterAll(async () => {
+    await manager.remove(cfg.id, { volume: true }).catch(() => undefined);
+    rmSync(dockerProject, { recursive: true, force: true });
+  });
+
+  it('is off by default: no socket in a normal sandbox', async () => {
+    await manager.create(cfg);
+    const r = await manager.exec(cfg.id, [
+      'sh',
+      '-c',
+      'test -e /var/run/docker.sock && echo present || echo absent',
+    ]);
+    expect(r.stdout.trim()).toBe('absent');
+  });
+
+  it('when enabled, the non-root dev user can drive the host docker — and stays locked down otherwise', async () => {
+    await manager.rebuild(cfg.id, { ...cfg, dockerAccess: true });
+    const ps = await manager.exec(cfg.id, ['docker', 'ps', '--format', '{{.Names}}']);
+    expect(ps.stdout).toContain(`ai-sandbox-${cfg.name}`); // it can see itself through the host daemon
+    expect((await manager.exec(cfg.id, ['id', '-u'])).stdout.trim()).not.toBe('0');
+    const { stdout } = await manager.exec(cfg.id, ['grep', 'CapEff\\|NoNewPrivs', '/proc/self/status']);
+    expect(stdout).toMatch(/CapEff:\s+0{16}/);
+    expect(stdout).toMatch(/NoNewPrivs:\s+1/);
+    // and turning it off again removes the socket
+    await manager.rebuild(cfg.id, { ...cfg, dockerAccess: false });
+    const gone = await manager.exec(cfg.id, [
+      'sh',
+      '-c',
+      'test -e /var/run/docker.sock && echo present || echo absent',
+    ]);
+    expect(gone.stdout.trim()).toBe('absent');
+  });
+});

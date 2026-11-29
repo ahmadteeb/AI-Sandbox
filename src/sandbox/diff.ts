@@ -20,6 +20,7 @@ export function configChanges(a: SandboxConfig, b: SandboxConfig): string[] {
   );
   cmp('Extra apt packages', a.extraAptPackages, b.extraAptPackages);
   cmp('Network', a.network, b.network);
+  cmp('Docker access', !!a.dockerAccess, !!b.dockerAccess);
   cmp('CPUs', a.resources.cpus, b.resources.cpus);
   cmp('Memory (GB)', a.resources.memoryGb, b.resources.memoryGb);
   cmp('PIDs limit', a.resources.pids, b.resources.pids);

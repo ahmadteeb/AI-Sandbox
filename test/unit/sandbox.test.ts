@@ -64,6 +64,11 @@ describe('dockerfile', () => {
     expect(d.indexOf('nodejs.org')).toBeLessThan(d.indexOf('USER dev'));
   });
 
+  it('installs the docker CLI only for docker-access sandboxes', () => {
+    expect(generateDockerfile({ ...base, docker: true })).toContain('docker-ce-cli');
+    expect(generateDockerfile(base)).not.toMatch(/docker-ce-cli|docker\.com/);
+  });
+
   it('is deterministic regardless of input order', () => {
     const a = {
       ...base,
@@ -181,6 +186,31 @@ describe('runArgs', () => {
     expect(args).not.toContain('--network=host');
     expect(() => assertSafe([...host])).toThrow(); // not allowed unless the config asked for it
     expect(() => assertSafe([...host], { allowHostNetwork: true })).not.toThrow();
+  });
+
+  it('docker access is opt-in and only mounts the one requested socket', () => {
+    expect(joined).not.toContain('docker.sock');
+    expect(() => createArgs({ config: { ...cfg, dockerAccess: true }, image: 'img', ports: [] })).toThrow(
+      /socket path/,
+    );
+    const on = createArgs({
+      config: { ...cfg, dockerAccess: true },
+      image: 'img',
+      ports: [],
+      dockerSocket: { path: '/var/run/docker.sock', gid: 998 },
+    });
+    expect(on).toContain('type=bind,src=/var/run/docker.sock,dst=/var/run/docker.sock');
+    expect(on).toContain('--group-add');
+    expect(on).toContain('998');
+    for (const keep of ['--cap-drop=ALL', '--security-opt=no-new-privileges', '--user'])
+      expect(on).toContain(keep);
+    expect(on).not.toContain('--privileged');
+    expect(() => assertSafe([...on])).toThrow(/unsafe/); // refused unless the config asked for it
+    expect(() =>
+      assertSafe([...on, '--mount', 'type=bind,src=/var/run/docker.sock,dst=/x'], {
+        dockerSocketMount: 'type=bind,src=/var/run/docker.sock,dst=/var/run/docker.sock',
+      }),
+    ).toThrow();
   });
 
   it('assertSafe rejects dangerous args', () => {

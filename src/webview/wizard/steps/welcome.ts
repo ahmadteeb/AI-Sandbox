@@ -102,7 +102,7 @@ export const welcomeStep: StepModule = {
               'span',
               null,
               h('strong', null, 'Locked-down container. '),
-              'Non-root user, all Linux capabilities dropped, no Docker socket, CPU/memory limits.',
+              'Non-root user, all Linux capabilities dropped, no Docker socket by default, CPU/memory limits.',
             ),
           ),
           h(

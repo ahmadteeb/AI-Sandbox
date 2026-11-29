@@ -45,10 +45,12 @@ export interface RunArgsInput {
   config: SandboxConfig;
   image: string;
   ports: PortBinding[];
+  /** Required when config.dockerAccess is on. */
+  dockerSocket?: { path: string; gid?: number };
 }
 
 /** `docker create` arguments. All security defaults are hard-coded here and are not configurable. */
-export function createArgs({ config, image, ports }: RunArgsInput): string[] {
+export function createArgs({ config, image, ports, dockerSocket }: RunArgsInput): string[] {
   const c = config;
   const args = [
     'create',
@@ -71,6 +73,13 @@ export function createArgs({ config, image, ports }: RunArgsInput): string[] {
   workspaceTargets(c.folders).forEach((dst, i) =>
     args.push('--mount', `type=bind,src=${c.folders[i]},dst=${dst}`),
   );
+  let socketMount: string | undefined;
+  if (c.dockerAccess) {
+    if (!dockerSocket) throw new Error('Docker access needs the host Docker socket path.');
+    socketMount = `type=bind,src=${dockerSocket.path},dst=/var/run/docker.sock`;
+    args.push('--mount', socketMount);
+    if (dockerSocket.gid !== undefined) args.push('--group-add', String(dockerSocket.gid));
+  }
   if (c.network === 'none') args.push('--network=none');
   else if (c.network === 'host')
     args.push('--network=host'); // opt-in; no -p needed, the sandbox shares the host's ports
@@ -78,13 +87,17 @@ export function createArgs({ config, image, ports }: RunArgsInput): string[] {
   const env: Record<string, string> = { ...c.env, AI_SANDBOX: '1', AI_SANDBOX_NAME: c.name };
   for (const k of Object.keys(env).sort()) args.push('-e', `${k}=${env[k]}`);
   args.push('-w', workspaceTargets(c.folders)[0] ?? '/workspaces', image);
-  assertSafe(args, { allowHostNetwork: c.network === 'host' });
+  assertSafe(args, { allowHostNetwork: c.network === 'host', dockerSocketMount: socketMount });
   return args;
 }
 
 /** Last line of defence: refuse args that would weaken isolation. */
-export function assertSafe(args: string[], opts: { allowHostNetwork?: boolean } = {}): void {
-  const joined = args.join(' ');
+export function assertSafe(
+  args: string[],
+  opts: { allowHostNetwork?: boolean; dockerSocketMount?: string } = {},
+): void {
+  // Only the one exact socket mount the config asked for is exempt; any other docker.sock mention is refused.
+  const joined = args.filter((a) => a !== opts.dockerSocketMount).join(' ');
   const bad = [
     /--privileged/,
     /docker\.sock/,

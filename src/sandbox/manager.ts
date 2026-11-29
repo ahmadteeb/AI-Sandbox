@@ -5,6 +5,7 @@ import { Cancelled, stripAnsi } from '../docker/cli';
 import type { HostInfo } from '../docker/detect';
 import { generateDockerfile, imageTag, type ImageOptions } from './dockerfile';
 import { decodeConfig, LABEL, labelArgs, labelsFor } from './labels';
+import { hostDockerSocket } from './dockerSocket';
 import { createArgs, dockerCommandPreview, validateFolder } from './runArgs';
 import type { CliInstall, PortBinding, Sandbox, SandboxConfig, SandboxState } from './types';
 import { containerName, DEFAULT_RESOURCES, volumeOf } from './types';
@@ -151,6 +152,7 @@ export class SandboxManager {
       aptPackages: [...c.extraAptPackages, ...clis.flatMap((x) => x.apt ?? [])],
       uid,
       gid,
+      docker: !!c.dockerAccess,
     };
   }
 
@@ -165,9 +167,23 @@ export class SandboxManager {
   /** Preview of the `docker create` command (ports shown as same-number bindings). */
   createCommandPreview(c: SandboxConfig): string {
     return dockerCommandPreview(
-      { config: c, image: this.image(c), ports: c.ports.map((p) => ({ container: p, host: p })) },
+      {
+        config: c,
+        image: this.image(c),
+        ports: c.ports.map((p) => ({ container: p, host: p })),
+        dockerSocket: c.dockerAccess ? this.socketForPreview() : undefined,
+      },
       this.deps.cli.path,
     );
+  }
+
+  /** A preview must not fail just because the socket is missing here. */
+  private socketForPreview(): { path: string; gid?: number } {
+    try {
+      return hostDockerSocket(this.deps.host.platform);
+    } catch {
+      return { path: '/var/run/docker.sock' };
+    }
   }
 
   async list(): Promise<Sandbox[]> {
@@ -322,7 +338,8 @@ export class SandboxManager {
 
   private async createContainer(c: SandboxConfig): Promise<void> {
     const ports = c.network === 'full' ? await this.resolvePorts(c) : []; // none/host publish nothing
-    await this.deps.cli.run(createArgs({ config: c, image: this.image(c), ports }));
+    const dockerSocket = c.dockerAccess ? hostDockerSocket(this.deps.host.platform) : undefined;
+    await this.deps.cli.run(createArgs({ config: c, image: this.image(c), ports, dockerSocket }));
   }
 
   async start(id: string): Promise<void> {

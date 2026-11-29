@@ -11,6 +11,8 @@ export interface ImageOptions {
   aptPackages: string[];
   uid: number;
   gid: number;
+  /** Install the Docker CLI (for sandboxes with Docker access). */
+  docker?: boolean;
 }
 
 export const BASE_PACKAGES = [
@@ -66,6 +68,12 @@ const ROOT_STEPS: Record<Exclude<Toolchain, 'rust'>, string> = {
   flutter: `${APT} clang cmake ninja-build pkg-config libgtk-3-dev libglu1-mesa && ${CLEAN}`,
 };
 
+const DOCKER_CLI =
+  `${APT} gnupg && install -m 0755 -d /etc/apt/keyrings` +
+  ` && curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc` +
+  ` && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo $VERSION_CODENAME) stable" > /etc/apt/sources.list.d/docker.list` +
+  ` && ${APT} docker-ce-cli docker-compose-plugin && ${CLEAN}`;
+
 const sortUnique = <T extends string>(xs: T[]) => [...new Set(xs)].sort();
 
 /** Normalised options: deterministic order so the same choices always yield the same Dockerfile & tag. */
@@ -115,6 +123,10 @@ export function generateDockerfile(opts: ImageOptions): string {
     run(`${APT} ${o.aptPackages.join(' ')} && ${CLEAN}`);
   }
 
+  if (o.docker) {
+    L.push('', '# Docker CLI + compose plugin (talks to the host Docker through the mounted socket)');
+    run(DOCKER_CLI);
+  }
   const flutter = o.toolchains.includes('flutter');
   const path = [
     `${TOOLS_DIR}/bin`,

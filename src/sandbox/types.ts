@@ -46,6 +46,8 @@ export interface SandboxConfig {
   createdAt: string;
   /** Docker volume holding /home/dev. Set once a sandbox is renamed so logins stay with it; defaults to ai-sandbox-<name>-home. */
   homeVolume?: string;
+  /** Opt-in: mount the host Docker socket (root-equivalent access to the host). Off by default. */
+  dockerAccess?: boolean;
   schemaVersion: 1;
 }
 

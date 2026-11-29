@@ -118,6 +118,7 @@ export const reviewStep: StepModule = {
       section(ctx, 'Resources & Security', 4, [
         ['Limits', `${c.resources.cpus} CPU · ${c.resources.memoryGb} GB memory · ${c.resources.pids} PIDs`],
         ['Network', NETWORK_LABEL[c.network]],
+        ['Docker access', c.dockerAccess ? 'ON — host Docker is reachable' : 'Off'],
         ['Ports', c.ports.length ? c.ports.join(', ') : 'None'],
         ['Editor', ctx.s.init.editor.devContainers ?? 'No Dev Containers extension installed'],
       ]),

@@ -46,6 +46,9 @@ export function validPort(p: number): boolean {
 
 export const NETWORK_LABEL = { full: 'Full', none: 'None (offline)', host: 'Host network' } as const;
 
+export const DOCKER_ACCESS_BANNER =
+  'Anything in the sandbox, including AI agents, can control your host Docker: start containers that mount your whole disk, read other containers and volumes, and stop or delete them. That is equivalent to full control of this machine.';
+
 export const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 /** Map each host folder to a unique /workspaces/<name>. */

@@ -34,7 +34,7 @@ the rest of the user's system.
 ### Security defaults (always on, not configurable off in v1)
 - Non-root user `dev` (UID/GID mapped to host on Linux, 1000 elsewhere), passwordless sudo **off**.
 - `--cap-drop=ALL`, `--security-opt=no-new-privileges`, never `--privileged`.
-- **Never** mount the Docker socket, `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config`, `~/.gitconfig`, or the host home.
+- **Never** mount the Docker socket (except the owner-enabled, per-sandbox, off-by-default "Docker access" opt-in), `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config`, `~/.gitconfig`, or the host home.
 - Only the chosen project folder(s) are bind-mounted (`/workspaces/<folder-name>`).
 - Resource limits: `--cpus` (default 2), `--memory` (default 4g), `--pids-limit` (default 512).
 - Published ports bind to `127.0.0.1` only.
